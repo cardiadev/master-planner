@@ -32,14 +32,16 @@ function DayColumn({ dayIndex, children }: { dayIndex: number; children: React.R
         isOver ? 'bg-primary/[0.03]' : ''
       }`}
     >
-      {HOURS.map((hour) => (
-        <div
-          key={hour}
-          className="absolute w-full border-t border-border/20"
-          style={{ top: `${hour * PIXELS_PER_HOUR}px`, height: 1 }}
-        />
-      ))}
       <div className="absolute inset-0 pointer-events-none">
+        {HOURS.map((hour) => (
+          <div
+            key={hour}
+            className="absolute w-full border-t border-border/20"
+            style={{ top: `${hour * PIXELS_PER_HOUR}px`, height: 1 }}
+          />
+        ))}
+      </div>
+      <div className="absolute inset-0">
         {children}
       </div>
     </div>
@@ -136,10 +138,10 @@ export function CalendarGrid() {
 
   return (
     <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-      <div className="p-4 md:p-6 w-full max-w-full">
-        <div className="bg-card rounded-[2rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border border-border/50 overflow-hidden relative">
+      <div className="p-4 md:p-8 w-full max-w-full h-full flex flex-col">
+        <div className="bg-card rounded-[2rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border border-border/50 relative flex flex-col h-full overflow-hidden">
           {/* Day Headers */}
-          <div className="grid grid-cols-[100px_repeat(7,1fr)] border-b border-border bg-muted/20 sticky top-0 z-40 backdrop-blur-xl bg-background/80">
+          <div className="grid grid-cols-[100px_repeat(7,1fr)] border-b border-border bg-muted/20 shrink-0 z-40">
             <div className="p-4 flex items-center justify-center border-r border-border/50 bg-background/50">
             <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em]">
               Hora
@@ -195,9 +197,10 @@ export function CalendarGrid() {
           })}
         </div>
 
-        {/* Calendar Body */}
-        <div className="relative grid grid-cols-[100px_repeat(7,1fr)]">
-          {/* Time Labels */}
+        {/* Calendar Body (Scrollable) */}
+        <div className="relative flex-1 overflow-y-auto overflow-x-hidden">
+          <div className="relative grid grid-cols-[100px_repeat(7,1fr)]">
+            {/* Time Labels */}
           <div className="bg-card border-r border-border/50 sticky left-0 z-10 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)] h-[1920px] relative">
             {HOURS.map((hour) => (
               <div
@@ -260,6 +263,7 @@ export function CalendarGrid() {
           ))}
         </div>
         </div>
+      </div>
       </div>
 
       {/* Edit Dialog */}

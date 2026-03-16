@@ -115,6 +115,12 @@ export function EventBlock({ block, pixelsPerHour, startHour, onEdit, isContinua
           {...resizeListeners}
           className="absolute bottom-0 left-0 right-0 h-3 cursor-ns-resize flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-background/10 hover:bg-background/30"
           style={{ cursor: 'ns-resize' }}
+          onPointerDown={(e) => {
+            e.stopPropagation();
+            if (resizeListeners && resizeListeners.onPointerDown) {
+              resizeListeners.onPointerDown(e as unknown as React.PointerEvent);
+            }
+          }}
         >
           <div className="w-8 h-1 rounded-full bg-foreground/30 shadow-[0_1px_2px_rgba(0,0,0,0.1)] transition-colors group-hover:bg-foreground/50" />
         </div>
