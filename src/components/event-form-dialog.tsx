@@ -87,7 +87,7 @@ export function EventFormDialog({ block, day, open, onOpenChange }: EventFormDia
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md rounded-[2rem] border-border/50 shadow-2xl overflow-hidden p-0">
         <DialogHeader className="px-8 pt-8 pb-4 bg-muted/20 border-b border-border/50">
-          <DialogTitle className="text-2xl font-black tracking-tight">
+          <DialogTitle className="text-2xl font-bold tracking-tight">
             {isEditing ? 'Editar Bloque' : 'Nuevo Bloque de Tiempo'}
           </DialogTitle>
           <DialogDescription className="text-muted-foreground/80 font-medium">
@@ -98,7 +98,7 @@ export function EventFormDialog({ block, day, open, onOpenChange }: EventFormDia
         <div className="px-8 py-6 space-y-6">
           {/* Title */}
           <div className="space-y-2.5">
-            <Label htmlFor="title" className="text-[11px] font-black uppercase tracking-[0.15em] ml-1">Título de la Actividad</Label>
+            <Label htmlFor="title" className="text-[11px] font-bold uppercase tracking-[0.15em] ml-1">Título de la Actividad</Label>
             <Input 
               id="title" 
               value={title} 
@@ -111,7 +111,7 @@ export function EventFormDialog({ block, day, open, onOpenChange }: EventFormDia
           <div className="grid grid-cols-2 gap-6">
             {/* Day */}
             <div className="space-y-2.5">
-              <Label className="text-[11px] font-black uppercase tracking-[0.15em] ml-1">Día Principal</Label>
+              <Label className="text-[11px] font-bold uppercase tracking-[0.15em] ml-1">Día Principal</Label>
               <Select value={selectedDay.toString()} onValueChange={(v) => setSelectedDay(parseInt(v))}>
                 <SelectTrigger className="rounded-2xl border-border/50 bg-muted/20 h-11 text-sm font-bold">
                   <SelectValue />
@@ -126,7 +126,7 @@ export function EventFormDialog({ block, day, open, onOpenChange }: EventFormDia
 
             {/* Activity Type */}
             <div className="space-y-2.5">
-              <Label className="text-[11px] font-black uppercase tracking-[0.15em] ml-1">Categoría</Label>
+              <Label className="text-[11px] font-bold uppercase tracking-[0.15em] ml-1">Categoría</Label>
               <Select value={typeId} onValueChange={setTypeId}>
                 <SelectTrigger className="rounded-2xl border-border/50 bg-muted/20 h-11 text-sm font-bold">
                   <SelectValue />
@@ -151,7 +151,7 @@ export function EventFormDialog({ block, day, open, onOpenChange }: EventFormDia
           {/* Start Time & Duration */}
           <div className="grid grid-cols-2 gap-6">
             <div className="space-y-2.5">
-              <Label className="text-[11px] font-black uppercase tracking-[0.15em] ml-1">Hora Inicio</Label>
+              <Label className="text-[11px] font-bold uppercase tracking-[0.15em] ml-1">Hora Inicio</Label>
               <Select value={startHour.toString()} onValueChange={(v) => setStartHour(parseFloat(v))}>
                 <SelectTrigger className="rounded-2xl border-border/50 bg-muted/20 h-11 text-sm font-bold">
                   <SelectValue />
@@ -165,7 +165,7 @@ export function EventFormDialog({ block, day, open, onOpenChange }: EventFormDia
             </div>
 
             <div className="space-y-2.5">
-              <Label className="text-[11px] font-black uppercase tracking-[0.15em] ml-1">Duración (hrs)</Label>
+              <Label className="text-[11px] font-bold uppercase tracking-[0.15em] ml-1">Duración (hrs)</Label>
               <Input
                 type="number"
                 step="0.25"
@@ -200,7 +200,7 @@ export function EventFormDialog({ block, day, open, onOpenChange }: EventFormDia
                   {DAYS.map((d, i) => (
                     <label
                       key={i}
-                      className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-[10px] font-black border transition-all cursor-pointer shadow-sm ${
+                      className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-[10px] font-bold border transition-all cursor-pointer shadow-sm ${
                         recurrenceDays.includes(i)
                           ? 'bg-primary text-primary-foreground border-primary'
                           : 'bg-muted/30 text-muted-foreground border-border/50 hover:border-primary/30'
@@ -224,7 +224,7 @@ export function EventFormDialog({ block, day, open, onOpenChange }: EventFormDia
           <Button variant="ghost" onClick={() => onOpenChange(false)} className="rounded-xl font-bold px-6">
             Cancelar
           </Button>
-          <Button onClick={handleSave} disabled={!title.trim()} className="rounded-xl font-black px-10 shadow-lg shadow-primary/20">
+          <Button onClick={handleSave} disabled={!title.trim()} className="rounded-xl font-bold px-10 shadow-lg shadow-primary/20">
             {isEditing ? 'Guardar Cambios' : 'Crear Bloque'}
           </Button>
         </DialogFooter>

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { usePlannerStore } from '@/lib/store';
-import { ActivityType, Goal, TimeBlock } from '@/lib/types';
+import { TimeBlock } from '@/lib/types';
 import {
   Sheet,
   SheetContent,
@@ -12,7 +12,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { v4 as uuidv4 } from 'uuid';
 import {
@@ -174,16 +173,16 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-[400px] sm:w-[500px] flex flex-col p-6">
         <SheetHeader className="mb-4">
-          <SheetTitle className="text-2xl font-black tracking-tight text-primary">Ajustes</SheetTitle>
+          <SheetTitle className="text-2xl font-bold tracking-tight text-primary">Ajustes</SheetTitle>
         </SheetHeader>
 
         <Tabs defaultValue="general" className="flex-1 overflow-hidden flex flex-col">
           <TabsList className="w-full grid grid-cols-2 rounded-xl h-10 bg-muted/50 p-1">
-            <TabsTrigger value="general" className="rounded-lg text-xs font-bold data-[state=active]:shadow-sm">General</TabsTrigger>
-            <TabsTrigger value="routines" className="rounded-lg text-xs font-bold data-[state=active]:shadow-sm">Rutinas</TabsTrigger>
+            <TabsTrigger value="general" className="rounded-lg text-xs font-bold data-[state=active]:bg-foreground data-[state=active]:text-background data-[state=active]:shadow-xl transition-all">General</TabsTrigger>
+            <TabsTrigger value="routines" className="rounded-lg text-xs font-bold data-[state=active]:bg-foreground data-[state=active]:text-background data-[state=active]:shadow-xl transition-all">Rutinas</TabsTrigger>
           </TabsList>
 
-          <ScrollArea className="flex-1 mt-4 pr-3 -mr-3">
+          <div className="flex-1 mt-4 overflow-y-auto pr-2 pb-10">
             <TabsContent value="general" className="space-y-8 mt-0 outline-none pb-8">
               
               {/* Activity Types */}
@@ -192,7 +191,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
                   <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
                     <Palette className="w-3.5 h-3.5 text-primary" />
                   </div>
-                  <h3 className="text-sm font-black uppercase tracking-widest text-muted-foreground">Categorías</h3>
+                  <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Categorías</h3>
                 </div>
 
                 <div className="space-y-2">
@@ -253,7 +252,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
                   <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
                     <Target className="w-3.5 h-3.5 text-primary" />
                   </div>
-                  <h3 className="text-sm font-black uppercase tracking-widest text-muted-foreground">Metas / Objetivos</h3>
+                  <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Metas / Objetivos</h3>
                 </div>
 
                 <div className="space-y-2">
@@ -338,6 +337,17 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
                     <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                       Define los bloques predeterminados para tus días. Estos bloques se aplicarán automáticamente cuando cambies un día entre Oficina y Casa.
                     </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-3 w-full font-bold h-8 border-primary/20 hover:bg-primary/10 hover:text-primary transition-colors text-xs gap-2 shadow-sm"
+                      onClick={() => {
+                        loadDefaultSchedule();
+                        onOpenChange(false);
+                      }}
+                    >
+                      <RotateCcw className="w-3 h-3" /> Precargar Rutina por Defecto
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -345,13 +355,13 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
               <div className="flex gap-2 bg-muted/40 p-1 rounded-xl">
                 <button
                   onClick={() => setRoutineTab('office')}
-                  className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-lg transition-all ${routineTab === 'office' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                  className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-lg transition-all ${routineTab === 'office' ? 'bg-foreground text-background shadow-md' : 'text-muted-foreground hover:text-foreground'}`}
                 >
                   <Briefcase className="w-3.5 h-3.5" /> Oficina
                 </button>
                 <button
                   onClick={() => setRoutineTab('home')}
-                  className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-lg transition-all ${routineTab === 'home' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                  className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-lg transition-all ${routineTab === 'home' ? 'bg-foreground text-background shadow-md' : 'text-muted-foreground hover:text-foreground'}`}
                 >
                   <Home className="w-3.5 h-3.5" /> Casa
                 </button>
@@ -387,7 +397,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
                 </Button>
               </div>
             </TabsContent>
-          </ScrollArea>
+          </div>
         </Tabs>
       </SheetContent>
     </Sheet>

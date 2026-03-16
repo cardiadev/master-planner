@@ -91,7 +91,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl max-h-[90vh] rounded-[2rem] border-border/50 shadow-2xl p-0 overflow-hidden">
         <DialogHeader className="px-8 pt-8 pb-4 bg-muted/20 border-b border-border/50">
-          <DialogTitle className="flex items-center gap-3 text-2xl font-black tracking-tight">
+          <DialogTitle className="flex items-center gap-3 text-2xl font-bold tracking-tight">
             <div className="bg-primary/10 p-1.5 rounded-lg">
               <Calendar className="w-5 h-5 text-primary" />
             </div>
@@ -105,7 +105,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
         <div className="p-8 space-y-8 overflow-y-auto">
           {/* Type Filter */}
           <div className="space-y-4">
-            <Label className="text-[11px] font-black uppercase tracking-[0.15em] ml-1">Filtrar por Categoría</Label>
+            <Label className="text-[11px] font-bold uppercase tracking-[0.15em] ml-1">Filtrar por Categoría</Label>
             <div className="flex flex-wrap gap-2.5">
               {activityTypes.map((type) => {
                 const count = timeBlocks.filter((b) => b.typeId === type.id).length;
@@ -113,7 +113,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
                 return (
                   <label
                     key={type.id}
-                    className={`flex items-center gap-2.5 px-4 py-2 rounded-xl text-[10px] font-black border transition-all cursor-pointer shadow-sm ${
+                    className={`flex items-center gap-2.5 px-4 py-2 rounded-xl text-[10px] font-bold border transition-all cursor-pointer shadow-sm ${
                       isSelected
                         ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-border/50 bg-muted/20 text-muted-foreground hover:border-primary/30'
@@ -156,10 +156,10 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
           {/* Export Options */}
           <Tabs defaultValue="ics" className="w-full">
             <TabsList className="grid w-full grid-cols-2 bg-muted/20 p-1.5 rounded-2xl h-14">
-              <TabsTrigger value="ics" className="gap-2.5 rounded-xl font-black data-[state=active]:shadow-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-all">
+              <TabsTrigger value="ics" className="gap-2.5 rounded-xl font-bold data-[state=active]:shadow-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-all">
                 <FileDown className="w-4 h-4" /> ARCHIVO .ICS
               </TabsTrigger>
-              <TabsTrigger value="links" className="gap-2.5 rounded-xl font-black data-[state=active]:shadow-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-all">
+              <TabsTrigger value="links" className="gap-2.5 rounded-xl font-bold data-[state=active]:shadow-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-all">
                 <LinkIcon className="w-4 h-4" /> LINKS GOOGLE
               </TabsTrigger>
             </TabsList>
@@ -173,14 +173,14 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
               </div>
 
               <div className="space-y-3">
-                <Button onClick={handleDownloadICS} className="w-full h-12 gap-3 text-sm font-black rounded-2xl shadow-lg shadow-primary/20 hover:scale-[1.01] transition-all" disabled={filteredBlocks.length === 0}>
+                <Button onClick={handleDownloadICS} className="w-full h-12 gap-3 text-sm font-bold rounded-2xl shadow-lg shadow-primary/20 hover:scale-[1.01] transition-all" disabled={filteredBlocks.length === 0}>
                   <Download className="w-4 h-4" />
                   DESCARGAR TODO ({filteredBlocks.length} EVENTOS)
                 </Button>
 
                 <div className="relative py-4 flex items-center justify-center">
                   <Separator className="bg-border/30" />
-                  <span className="absolute bg-card px-4 text-[9px] font-black text-muted-foreground/50 tracking-[0.2em]">O POR CATEGORÍA</span>
+                  <span className="absolute bg-card px-4 text-[9px] font-bold text-muted-foreground/50 tracking-[0.2em]">O POR CATEGORÍA</span>
                 </div>
 
                 <ScrollArea className="h-[200px] pr-4">
@@ -205,7 +205,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
                               <span className="text-xs">{type.name}</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <Badge variant="secondary" className="text-[9px] font-black bg-primary/5 text-primary border-none">
+                              <Badge variant="secondary" className="text-[9px] font-bold bg-primary/5 text-primary border-none">
                                 {count}
                               </Badge>
                               <Download className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -250,7 +250,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
                           style={{ backgroundColor: type?.color }}
                         />
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-black truncate">{block.title}</p>
+                          <p className="text-sm font-bold truncate">{block.title}</p>
                           <div className="flex items-center gap-2 mt-0.5">
                             <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-tight">{type?.name}</span>
                             <span className="text-[10px] text-muted-foreground/30">•</span>

@@ -17,7 +17,7 @@ import {
 import { useDroppable } from '@dnd-kit/core';
 
 const PIXELS_PER_HOUR = 80;
-const START_HOUR = 6;
+const START_HOUR = 0;
 
 function DayColumn({ dayIndex, children }: { dayIndex: number; children: React.ReactNode }) {
   const { setNodeRef, isOver } = useDroppable({
@@ -28,18 +28,20 @@ function DayColumn({ dayIndex, children }: { dayIndex: number; children: React.R
   return (
     <div
       ref={setNodeRef}
-      className={`relative h-full border-r border-border/50 last:border-0 transition-colors ${
+      className={`relative h-[1920px] border-r border-border/50 last:border-0 transition-colors ${
         isOver ? 'bg-primary/[0.03]' : ''
       }`}
     >
       {HOURS.map((hour) => (
         <div
           key={hour}
-          className="border-b border-border/20"
-          style={{ height: `${PIXELS_PER_HOUR}px` }}
+          className="absolute w-full border-t border-border/20"
+          style={{ top: `${hour * PIXELS_PER_HOUR}px`, height: 1 }}
         />
       ))}
-      {children}
+      <div className="absolute inset-0 pointer-events-none">
+        {children}
+      </div>
     </div>
   );
 }
@@ -124,7 +126,7 @@ export function CalendarGrid() {
         </div>
         <button
           onClick={loadDefaultSchedule}
-          className="px-8 py-3.5 bg-primary text-primary-foreground rounded-2xl font-black text-sm hover:opacity-90 transition-all shadow-lg hover:translate-y-[-2px] active:translate-y-0"
+          className="px-8 py-3.5 bg-primary text-primary-foreground rounded-2xl font-bold text-sm hover:opacity-90 transition-all shadow-lg hover:translate-y-[-2px] active:translate-y-0"
         >
           Cargar Rutina por Defecto
         </button>
@@ -134,11 +136,12 @@ export function CalendarGrid() {
 
   return (
     <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-      <div className="bg-card rounded-[2rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border border-border/50 overflow-hidden">
-        {/* Day Headers */}
-        <div className="grid grid-cols-[100px_repeat(7,1fr)] border-b border-border bg-muted/20">
-          <div className="p-4 flex items-center justify-center border-r border-border/50">
-            <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em]">
+      <div className="p-4 md:p-6 w-full max-w-full">
+        <div className="bg-card rounded-[2rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border border-border/50 overflow-hidden relative">
+          {/* Day Headers */}
+          <div className="grid grid-cols-[100px_repeat(7,1fr)] border-b border-border bg-muted/20 sticky top-0 z-40 backdrop-blur-xl bg-background/80">
+            <div className="p-4 flex items-center justify-center border-r border-border/50 bg-background/50">
+            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em]">
               Hora
             </span>
           </div>
@@ -155,7 +158,7 @@ export function CalendarGrid() {
                 }`}
               >
                 <span
-                  className={`text-[11px] font-black uppercase tracking-[0.15em] ${
+                  className={`text-[11px] font-bold uppercase tracking-[0.15em] ${
                     isToday ? 'text-primary' : 'text-muted-foreground/80'
                   }`}
                 >
@@ -168,7 +171,7 @@ export function CalendarGrid() {
                       toggleOfficeDay(i);
                       usePlannerStore.getState().applyRoutineToDay(i, isOffice);
                     }}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[9px] font-black transition-all border shadow-sm ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[9px] font-bold transition-all border shadow-sm ${
                       officeDays.includes(i)
                         ? 'bg-primary text-primary-foreground border-primary'
                         : 'bg-card text-muted-foreground border-border hover:border-primary/30 hover:text-primary'
@@ -183,7 +186,7 @@ export function CalendarGrid() {
                   </button>
                 )}
                 {i >= 5 && (
-                  <div className="px-3 py-1.5 rounded-xl bg-muted/40 text-[9px] font-black text-primary/70 uppercase tracking-wider border border-border/30">
+                  <div className="px-3 py-1.5 rounded-xl bg-muted/40 text-[9px] font-bold text-primary/70 uppercase tracking-wider border border-border/30">
                     {i === 6 ? 'Reset' : 'Deep Work'}
                   </div>
                 )}
@@ -195,19 +198,19 @@ export function CalendarGrid() {
         {/* Calendar Body */}
         <div className="relative grid grid-cols-[100px_repeat(7,1fr)]">
           {/* Time Labels */}
-          <div className="bg-card border-r border-border/50 sticky left-0 z-10 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)]">
+          <div className="bg-card border-r border-border/50 sticky left-0 z-10 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)] h-[1920px] relative">
             {HOURS.map((hour) => (
               <div
                 key={hour}
-                className="border-b border-border/10 flex items-start justify-center pt-2"
-                style={{ height: `${PIXELS_PER_HOUR}px` }}
+                className="absolute w-full flex justify-center border-t border-border/10"
+                style={{ top: `${hour * PIXELS_PER_HOUR}px`, height: 1 }}
               >
-                <div className="flex flex-col items-center gap-0.5">
-                  <span className="text-[11px] font-black text-foreground">
-                    {hour > 24 ? hour - 24 : hour}:00
+                <div className="-translate-y-1/2 flex flex-col items-center gap-0.5 bg-card px-2 rounded-sm outline outline-4 outline-card">
+                  <span className="text-[11px] font-bold text-foreground">
+                    {hour === 0 ? 12 : hour > 12 ? hour - 12 : hour}:00
                   </span>
                   <span className="text-[8px] font-bold text-muted-foreground/60 uppercase">
-                    {hour < 12 || hour >= 24 ? 'AM' : 'PM'}
+                    {hour < 12 ? 'AM' : 'PM'}
                   </span>
                 </div>
               </div>
@@ -226,25 +229,43 @@ export function CalendarGrid() {
               </button>
 
               {timeBlocks
-                .filter((b) => b.day === dayIndex)
-                .map((block) => (
-                  <EventBlock
-                    key={block.id}
-                    block={block}
-                    pixelsPerHour={PIXELS_PER_HOUR}
-                    startHour={START_HOUR}
-                    onEdit={setEditingBlock}
-                  />
-                ))}
+                .filter((b) => b.day === dayIndex || (b.day === (dayIndex === 0 ? 6 : dayIndex - 1) && b.start + b.duration > 24))
+                .map((block) => {
+                  let isContinuation = false;
+                  let visualStart = block.start;
+                  let visualDuration = block.duration;
+                  
+                  if (block.day !== dayIndex) {
+                    isContinuation = true;
+                    visualStart = 0;
+                    visualDuration = block.duration - (24 - block.start);
+                  } else if (block.start + block.duration > 24) {
+                    visualDuration = 24 - block.start;
+                  }
+
+                  return (
+                    <EventBlock
+                      key={isContinuation ? `${block.id}-cont` : block.id}
+                      block={block}
+                      pixelsPerHour={PIXELS_PER_HOUR}
+                      startHour={START_HOUR}
+                      onEdit={setEditingBlock}
+                      isContinuation={isContinuation}
+                      visualStart={visualStart}
+                      visualDuration={visualDuration}
+                    />
+                  );
+                })}
             </DayColumn>
           ))}
+        </div>
         </div>
       </div>
 
       {/* Edit Dialog */}
       {editingBlock && (
         <EventFormDialog
-          block={editingBlock}
+          block={editingBlock || undefined}
           open={!!editingBlock}
           onOpenChange={(open: boolean) => !open && setEditingBlock(null)}
         />
@@ -253,7 +274,7 @@ export function CalendarGrid() {
       {/* Add Dialog */}
       {addingForDay !== null && (
         <EventFormDialog
-          day={addingForDay}
+          day={addingForDay ?? undefined}
           open={addingForDay !== null}
           onOpenChange={(open: boolean) => !open && setAddingForDay(null)}
         />

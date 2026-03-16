@@ -35,8 +35,8 @@ export function Header({ onOpenExport, onOpenSettings }: HeaderProps) {
             <CheckCircle2 className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-black text-foreground tracking-tight leading-none">Master Planner</h1>
-            <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.3em] mt-1 ml-0.5">
+            <h1 className="text-2xl font-bold text-foreground tracking-tight leading-none">Master Planner</h1>
+            <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-[0.3em] mt-1 ml-0.5">
               Efficiency Dashboard
             </p>
           </div>
@@ -52,7 +52,7 @@ export function Header({ onOpenExport, onOpenSettings }: HeaderProps) {
                 {ICON_MAP[goal.icon || 'Target'] || <Target className="w-5 h-5" />}
               </div>
               <div>
-                <div className="text-sm font-black text-foreground">{goal.title}</div>
+                <div className="text-sm font-bold text-foreground">{goal.title}</div>
                 <div className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest mt-0.5">
                   Meta:{' '}
                   <span className="text-foreground/70">
@@ -71,7 +71,7 @@ export function Header({ onOpenExport, onOpenSettings }: HeaderProps) {
           <Button variant="outline" size="icon" onClick={onOpenSettings} className="rounded-xl border-border/50 hover:bg-muted/50 transition-colors">
             <Settings className="w-4 h-4" />
           </Button>
-          <Button onClick={onOpenExport} className="gap-2.5 px-6 rounded-xl font-black shadow-lg shadow-primary/20 hover:translate-y-[-1px] active:translate-y-0 transition-all">
+          <Button onClick={onOpenExport} className="gap-2.5 px-6 rounded-xl font-bold shadow-lg shadow-primary/20 hover:translate-y-[-1px] active:translate-y-0 transition-all">
             <Download className="w-4 h-4" />
             <span className="hidden sm:inline">Exportar</span>
           </Button>
@@ -85,7 +85,7 @@ export function Header({ onOpenExport, onOpenSettings }: HeaderProps) {
         </div>
         <p className="text-xs font-bold tracking-tight">
           <span className="opacity-80">Higiene del Sueño:</span> Se han bloqueado exactamente{' '}
-          <span className="font-black underline decoration-white/30 underline-offset-4">7 horas de descanso</span>{' '}
+          <span className="font-bold underline decoration-white/30 underline-offset-4">7 horas de descanso</span>{' '}
           <span className="opacity-80">priorizando tu hora de levantada.</span>
         </p>
       </section>

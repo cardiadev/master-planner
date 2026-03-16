@@ -17,7 +17,7 @@ export default function Home() {
         onOpenSettings={() => setShowSettings(true)}
       />
 
-      <main className="flex-1 overflow-auto p-4 md:p-6">
+      <main className="flex-1 overflow-auto">
         <CalendarGrid />
       </main>
 
