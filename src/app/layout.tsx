@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Outfit, JetBrains_Mono } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { UndoRedoHandler } from "@/components/undo-redo-handler";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -28,7 +29,10 @@ export default function RootLayout({
       <body
         className={`${outfit.variable} ${jetbrainsMono.variable} font-sans antialiased`}
       >
-        <TooltipProvider>{children}</TooltipProvider>
+        <TooltipProvider>
+          <UndoRedoHandler />
+          {children}
+        </TooltipProvider>
       </body>
     </html>
   );

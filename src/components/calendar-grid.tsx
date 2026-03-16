@@ -49,6 +49,7 @@ export function CalendarGrid() {
   const officeDays = usePlannerStore((s) => s.officeDays);
   const toggleOfficeDay = usePlannerStore((s) => s.toggleOfficeDay);
   const moveTimeBlock = usePlannerStore((s) => s.moveTimeBlock);
+  const resizeTimeBlock = usePlannerStore((s) => s.resizeTimeBlock);
   const loadDefaultSchedule = usePlannerStore((s) => s.loadDefaultSchedule);
 
   const [editingBlock, setEditingBlock] = useState<TimeBlock | null>(null);
@@ -74,10 +75,19 @@ export function CalendarGrid() {
     setActiveBlock(null);
     const { active, over, delta } = event;
 
-    if (!over) return;
-
     const block = active.data.current?.block as TimeBlock | undefined;
     if (!block) return;
+
+    if (active.data.current?.isResize) {
+      // It's a resize operation
+      const deltaHours = delta.y / PIXELS_PER_HOUR;
+      let newDuration = block.duration + deltaHours;
+      newDuration = Math.round(newDuration * 4) / 4; // Snap to 15-min increments
+      resizeTimeBlock(block.id, newDuration);
+      return;
+    }
+
+    if (!over) return;
 
     // Calculate new day from drop target
     const dropData = over.data.current;
@@ -93,8 +103,8 @@ export function CalendarGrid() {
     // Snap to 15-minute increments
     newStart = Math.round(newStart * 4) / 4;
 
-    // Clamp within bounds
-    newStart = Math.max(START_HOUR, Math.min(25.75, newStart));
+    // Clamp within bounds (0 to 23.75)
+    newStart = Math.max(START_HOUR, Math.min(23.75, newStart));
 
     moveTimeBlock(block.id, newDay, newStart);
   };
@@ -153,7 +163,11 @@ export function CalendarGrid() {
                 </span>
                 {i < 5 && (
                   <button
-                    onClick={() => toggleOfficeDay(i)}
+                    onClick={() => {
+                      const isOffice = !officeDays.includes(i);
+                      toggleOfficeDay(i);
+                      usePlannerStore.getState().applyRoutineToDay(i, isOffice);
+                    }}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[9px] font-black transition-all border shadow-sm ${
                       officeDays.includes(i)
                         ? 'bg-primary text-primary-foreground border-primary'

@@ -3,7 +3,7 @@
 import { usePlannerStore } from '@/lib/store';
 import { TimeBlock } from '@/lib/types';
 import { formatTime, formatDuration } from '@/lib/export-utils';
-import { Clock, Trash2, Pencil } from 'lucide-react';
+import { Clock, Trash2, Pencil, GripHorizontal } from 'lucide-react';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 
@@ -22,13 +22,21 @@ export function EventBlock({ block, pixelsPerHour, startHour, onEdit }: EventBlo
   const color = actType?.color || '#94a3b8';
 
   const top = (block.start - startHour) * pixelsPerHour;
-  const height = block.duration * pixelsPerHour;
 
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+  const { attributes: dragAttr, listeners: dragListeners, setNodeRef: dragRef, transform: dragTransform, isDragging } = useDraggable({
     id: block.id,
-    data: { block },
+    data: { block, isDrag: true },
     disabled: block.isFixed,
   });
+
+  const { attributes: resizeAttr, listeners: resizeListeners, setNodeRef: resizeRef, transform: resizeTransform, isDragging: isResizing } = useDraggable({
+    id: `resize-${block.id}`,
+    data: { block, isResize: true },
+    disabled: block.isFixed,
+  });
+
+  const extraHeight = isResizing && resizeTransform ? resizeTransform.y : 0;
+  const height = block.duration * pixelsPerHour + extraHeight;
 
   const style: React.CSSProperties = {
     top: `${top}px`,
@@ -37,21 +45,21 @@ export function EventBlock({ block, pixelsPerHour, startHour, onEdit }: EventBlo
     backdropFilter: block.typeId === 'sleep' ? 'none' : 'blur(4px)',
     borderColor: color + '40',
     color: block.typeId === 'sleep' ? '#ffffff' : color,
-    transform: CSS.Translate.toString(transform),
-    opacity: isDragging ? 0.6 : 1,
-    zIndex: isDragging ? 50 : 1,
+    transform: isDragging && dragTransform ? CSS.Translate.toString(dragTransform) : undefined,
+    opacity: isDragging || isResizing ? 0.6 : 1,
+    zIndex: isDragging || isResizing ? 50 : 1,
   };
 
   return (
     <div
-      ref={setNodeRef}
-      className="absolute left-1 right-1 rounded-xl border px-3 py-1.5 overflow-hidden transition-all hover:shadow-lg hover:scale-[1.02] group cursor-grab active:cursor-grabbing shadow-sm"
-      style={style}
-      {...attributes}
-      {...listeners}
+      ref={dragRef}
+      className={`absolute left-1 right-1 rounded-xl border overflow-hidden transition-all group ${block.isFixed ? '' : 'hover:shadow-lg hover:scale-[1.02] cursor-grab active:cursor-grabbing shadow-sm'}`}
+      style={{ ...style, padding: block.duration < 0.5 ? '2px 8px' : '6px 12px' }}
+      {...dragAttr}
+      {...dragListeners}
     >
-      <div className="flex items-start justify-between gap-2 h-full">
-        <div className="flex-1 min-w-0 flex flex-col justify-center h-full">
+      <div className="flex items-start justify-between gap-2 h-full relative">
+        <div className="flex-1 min-w-0 flex flex-col justify-start h-full pt-0.5">
           <p
             className="text-[11px] font-black uppercase tracking-wide truncate leading-tight"
           >
@@ -68,7 +76,7 @@ export function EventBlock({ block, pixelsPerHour, startHour, onEdit }: EventBlo
         </div>
 
         {!block.isFixed && (
-          <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all">
+          <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all z-10">
             <button
               onClick={(e) => {
                 e.stopPropagation();
@@ -92,6 +100,27 @@ export function EventBlock({ block, pixelsPerHour, startHour, onEdit }: EventBlo
           </div>
         )}
       </div>
+
+      {/* Resize Handle */}
+      {!block.isFixed && (
+        <div
+          ref={resizeRef}
+          {...resizeAttr}
+          {...resizeListeners}
+          className="absolute bottom-0 left-0 right-0 h-3 cursor-ns-resize flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-background/10 hover:bg-background/30"
+          style={{ cursor: 'ns-resize' }}
+          onPointerDown={(e) => {
+            // Prevent drag from starting on the whole block
+            e.stopPropagation();
+            if (resizeListeners && resizeListeners.onPointerDown) {
+              resizeListeners.onPointerDown(e);
+            }
+          }}
+        >
+          <GripHorizontal className="w-4 h-4 text-foreground/50" />
+        </div>
+      )}
     </div>
   );
 }
+

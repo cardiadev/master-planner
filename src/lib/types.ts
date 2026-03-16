@@ -39,7 +39,7 @@ export type ExportFormat = 'ics' | 'gcal-link';
 
 export const DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'] as const;
 export const DAYS_EN = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
-export const HOURS = Array.from({ length: 20 }, (_, i) => i + 6); // 6:00 AM to 1:00 AM next day
+export const HOURS = Array.from({ length: 24 }, (_, i) => i); // 0:00 to 23:00
 
 export const DEFAULT_ACTIVITY_TYPES: ActivityType[] = [
   { id: 'work', name: 'Trabajo', color: '#64748b' },

@@ -9,6 +9,14 @@ interface PlannerState {
   timeBlocks: TimeBlock[];
   goals: Goal[];
   officeDays: number[]; // days marked as office (0=Mon...4=Fri)
+  
+  // Routine Templates
+  officeRoutine: TimeBlock[];
+  homeRoutine: TimeBlock[];
+
+  // Undo / Redo State (Not persisted)
+  past: TimeBlock[][];
+  future: TimeBlock[][];
 
   // Actions - Activity Types
   addActivityType: (type: Omit<ActivityType, 'id'>) => void;
@@ -22,71 +30,60 @@ interface PlannerState {
   moveTimeBlock: (id: string, newDay: number, newStart: number) => void;
   resizeTimeBlock: (id: string, newDuration: number) => void;
 
+  // Actions - Undo / Redo
+  undo: () => void;
+  redo: () => void;
+
   // Actions - Goals
   addGoal: (goal: Omit<Goal, 'id'>) => void;
   updateGoal: (id: string, updates: Partial<Goal>) => void;
   deleteGoal: (id: string) => void;
 
-  // Actions - Preferences
+  // Actions - Preferences & Routines
   toggleOfficeDay: (day: number) => void;
   setOfficeDays: (days: number[]) => void;
+  updateOfficeRoutine: (blocks: TimeBlock[]) => void;
+  updateHomeRoutine: (blocks: TimeBlock[]) => void;
+  applyRoutineToDay: (day: number, isOffice: boolean) => void;
 
   // Actions - Bulk
   loadDefaultSchedule: () => void;
 }
 
-function generateDefaultSchedule(officeDays: number[]): TimeBlock[] {
-  const blocks: TimeBlock[] = [];
+const DEFAULT_OFFICE_ROUTINE: TimeBlock[] = [
+  { id: 'o-1', day: 0, start: 6, duration: 1, title: 'Levantarse / Baño', typeId: 'routine', isFixed: false, recurrence: null },
+  { id: 'o-2', day: 0, start: 7, duration: 1, title: 'Traslado Oficina', typeId: 'neutral', isFixed: false, recurrence: null },
+  { id: 'o-3', day: 0, start: 8, duration: 1.5, title: 'Inicio Trabajo', typeId: 'work', isFixed: false, recurrence: null },
+  { id: 'o-4', day: 0, start: 9.5, duration: 0.5, title: 'Desayuno Ofi', typeId: 'routine', isFixed: false, recurrence: null },
+  { id: 'o-5', day: 0, start: 10, duration: 3.5, title: 'Trabajo', typeId: 'work', isFixed: false, recurrence: null },
+  { id: 'o-6', day: 0, start: 13.5, duration: 1, title: 'Comida Ofi', typeId: 'routine', isFixed: false, recurrence: null },
+  { id: 'o-7', day: 0, start: 14.5, duration: 2.5, title: 'Trabajo', typeId: 'work', isFixed: false, recurrence: null },
+  { id: 'o-8', day: 0, start: 17, duration: 1, title: 'Traslado a Casa', typeId: 'neutral', isFixed: false, recurrence: null },
+  { id: 'o-9', day: 0, start: 18, duration: 1.5, title: 'Cena / Relax', typeId: 'routine', isFixed: false, recurrence: null },
+  { id: 'o-10', day: 0, start: 19.5, duration: 2, title: 'ENFOQUE: Tesis / AWS', typeId: 'focus', isFixed: false, recurrence: null },
+  { id: 'o-11', day: 0, start: 21.5, duration: 1.5, title: 'Viento a favor', typeId: 'neutral', isFixed: false, recurrence: null },
+  { id: 'o-12', day: 0, start: 23, duration: 1, title: '💤 Descanso (7h)', typeId: 'sleep', isFixed: true, recurrence: null },
+];
 
-  for (let day = 0; day < 5; day++) {
-    const isOffice = officeDays.includes(day);
+const DEFAULT_HOME_ROUTINE: TimeBlock[] = [
+  { id: 'h-1', day: 0, start: 8, duration: 0.5, title: 'Levantarse (Desayuno)', typeId: 'routine', isFixed: false, recurrence: null },
+  { id: 'h-2', day: 0, start: 8.5, duration: 2, title: 'Trabajo', typeId: 'work', isFixed: false, recurrence: null },
+  { id: 'h-3', day: 0, start: 10.5, duration: 0.75, title: 'BLOQUE MOVIBLE 1', typeId: 'movable', isFixed: false, recurrence: null },
+  { id: 'h-4', day: 0, start: 11.25, duration: 1.75, title: 'Trabajo', typeId: 'work', isFixed: false, recurrence: null },
+  { id: 'h-5', day: 0, start: 13, duration: 1, title: 'Comida', typeId: 'routine', isFixed: false, recurrence: null },
+  { id: 'h-6', day: 0, start: 14, duration: 1.5, title: 'Trabajo', typeId: 'work', isFixed: false, recurrence: null },
+  { id: 'h-7', day: 0, start: 15.5, duration: 0.75, title: 'BLOQUE MOVIBLE 2', typeId: 'movable', isFixed: false, recurrence: null },
+  { id: 'h-8', day: 0, start: 16.25, duration: 0.75, title: 'Trabajo', typeId: 'work', isFixed: false, recurrence: null },
+  { id: 'h-9', day: 0, start: 17, duration: 2.5, title: 'Relax / Personal', typeId: 'neutral', isFixed: false, recurrence: null },
+  { id: 'h-10', day: 0, start: 19.5, duration: 1, title: 'Cena', typeId: 'routine', isFixed: false, recurrence: null },
+  { id: 'h-11', day: 0, start: 20.5, duration: 2.5, title: 'ENFOQUE: Tesis / AWS', typeId: 'focus', isFixed: false, recurrence: null },
+  { id: 'h-12', day: 0, start: 23, duration: 2, title: 'Desconexión', typeId: 'neutral', isFixed: false, recurrence: null },
+  { id: 'h-13', day: 0, start: 25, duration: 1, title: '💤 Descanso (7h)', typeId: 'sleep', isFixed: true, recurrence: null },
+];
 
-    if (isOffice) {
-      blocks.push(
-        { id: uuidv4(), day, start: 6, duration: 1, title: 'Levantarse / Baño', typeId: 'routine', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 7, duration: 1, title: 'Traslado Oficina', typeId: 'neutral', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 8, duration: 1.5, title: 'Inicio Trabajo', typeId: 'work', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 9.5, duration: 0.5, title: 'Desayuno Ofi', typeId: 'routine', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 10, duration: 3.5, title: 'Trabajo', typeId: 'work', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 13.5, duration: 1, title: 'Comida Ofi', typeId: 'routine', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 14.5, duration: 2.5, title: 'Trabajo', typeId: 'work', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 17, duration: 1, title: 'Traslado a Casa', typeId: 'neutral', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 18, duration: 1.5, title: 'Cena / Relax', typeId: 'routine', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 19.5, duration: 2, title: 'ENFOQUE: Tesis / AWS', typeId: 'focus', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 21.5, duration: 1.5, title: 'Viento a favor', typeId: 'neutral', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 23, duration: 1, title: '💤 Descanso (7h)', typeId: 'sleep', isFixed: true, recurrence: null },
-      );
-    } else {
-      blocks.push(
-        { id: uuidv4(), day, start: 8, duration: 0.5, title: 'Levantarse (Desayuno)', typeId: 'routine', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 8.5, duration: 2, title: 'Trabajo', typeId: 'work', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 10.5, duration: 0.75, title: 'BLOQUE MOVIBLE 1', typeId: 'movable', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 11.25, duration: 1.75, title: 'Trabajo', typeId: 'work', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 13, duration: 1, title: 'Comida', typeId: 'routine', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 14, duration: 1.5, title: 'Trabajo', typeId: 'work', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 15.5, duration: 0.75, title: 'BLOQUE MOVIBLE 2', typeId: 'movable', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 16.25, duration: 0.75, title: 'Trabajo', typeId: 'work', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 17, duration: 2.5, title: 'Relax / Personal', typeId: 'neutral', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 19.5, duration: 1, title: 'Cena', typeId: 'routine', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 20.5, duration: 2.5, title: 'ENFOQUE: Tesis / AWS', typeId: 'focus', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 23, duration: 2, title: 'Desconexión', typeId: 'neutral', isFixed: false, recurrence: null },
-        { id: uuidv4(), day, start: 25, duration: 1, title: '💤 Descanso (7h)', typeId: 'sleep', isFixed: true, recurrence: null },
-      );
-    }
-
-    // Fixed meetings
-    if (day === 0) blocks.push({ id: uuidv4(), day, start: 13, duration: 0.75, title: 'AIR Meeting', typeId: 'meeting', isFixed: true, recurrence: null });
-    if (day === 3) blocks.push({ id: uuidv4(), day, start: 16.5, duration: 1, title: 'TrustPod', typeId: 'meeting', isFixed: true, recurrence: null });
-  }
-
-  // Weekend
-  blocks.push(
-    { id: uuidv4(), day: 5, start: 8, duration: 4, title: 'DEEP WORK: Tesis MTI', typeId: 'focus', isFixed: false, recurrence: null },
-    { id: uuidv4(), day: 5, start: 14, duration: 5, title: 'Recreación Obligatoria', typeId: 'neutral', isFixed: false, recurrence: null },
-    { id: uuidv4(), day: 6, start: 10, duration: 2, title: 'Reset Total', typeId: 'routine', isFixed: false, recurrence: null },
-  );
-
-  return blocks;
+function applyHistory(state: PlannerState, newBlocks: TimeBlock[]) {
+  const newPast = [...state.past, state.timeBlocks].slice(-10);
+  return { timeBlocks: newBlocks, past: newPast, future: [] };
 }
 
 export const usePlannerStore = create<PlannerState>()(
@@ -99,6 +96,10 @@ export const usePlannerStore = create<PlannerState>()(
         { id: uuidv4(), title: 'AWS SAA', deadline: '2025-06-15', icon: 'Cloud', color: '#f97316' },
       ],
       officeDays: [1, 3], // Tuesday and Thursday
+      officeRoutine: DEFAULT_OFFICE_ROUTINE,
+      homeRoutine: DEFAULT_HOME_ROUTINE,
+      past: [],
+      future: [],
 
       addActivityType: (type) =>
         set((state) => ({
@@ -116,33 +117,47 @@ export const usePlannerStore = create<PlannerState>()(
         })),
 
       addTimeBlock: (block) =>
-        set((state) => ({
-          timeBlocks: [...state.timeBlocks, { ...block, id: uuidv4() }],
-        })),
+        set((state) => applyHistory(state, [...state.timeBlocks, { ...block, id: uuidv4() }])),
 
       updateTimeBlock: (id, updates) =>
-        set((state) => ({
-          timeBlocks: state.timeBlocks.map((b) => (b.id === id ? { ...b, ...updates } : b)),
-        })),
+        set((state) => applyHistory(state, state.timeBlocks.map((b) => (b.id === id ? { ...b, ...updates } : b)))),
 
       deleteTimeBlock: (id) =>
-        set((state) => ({
-          timeBlocks: state.timeBlocks.filter((b) => b.id !== id),
-        })),
+        set((state) => applyHistory(state, state.timeBlocks.filter((b) => b.id !== id))),
 
       moveTimeBlock: (id, newDay, newStart) =>
-        set((state) => ({
-          timeBlocks: state.timeBlocks.map((b) =>
-            b.id === id ? { ...b, day: newDay, start: newStart } : b
-          ),
-        })),
+        set((state) => applyHistory(state, state.timeBlocks.map((b) =>
+          b.id === id ? { ...b, day: newDay, start: newStart } : b
+        ))),
 
       resizeTimeBlock: (id, newDuration) =>
-        set((state) => ({
-          timeBlocks: state.timeBlocks.map((b) =>
-            b.id === id ? { ...b, duration: Math.max(0.25, newDuration) } : b
-          ),
-        })),
+        set((state) => applyHistory(state, state.timeBlocks.map((b) =>
+          b.id === id ? { ...b, duration: Math.max(0.25, newDuration) } : b
+        ))),
+
+      undo: () =>
+        set((state) => {
+          if (state.past.length === 0) return state;
+          const previous = state.past[state.past.length - 1];
+          const newPast = state.past.slice(0, -1);
+          return {
+            past: newPast,
+            timeBlocks: previous,
+            future: [state.timeBlocks, ...state.future],
+          };
+        }),
+
+      redo: () =>
+        set((state) => {
+          if (state.future.length === 0) return state;
+          const next = state.future[0];
+          const newFuture = state.future.slice(1);
+          return {
+            past: [...state.past, state.timeBlocks],
+            timeBlocks: next,
+            future: newFuture,
+          };
+        }),
 
       addGoal: (goal) =>
         set((state) => ({
@@ -160,21 +175,68 @@ export const usePlannerStore = create<PlannerState>()(
         })),
 
       toggleOfficeDay: (day) =>
-        set((state) => ({
-          officeDays: state.officeDays.includes(day)
+        set((state) => {
+          const isOffice = state.officeDays.includes(day);
+          const newOfficeDays = isOffice
             ? state.officeDays.filter((d) => d !== day)
-            : [...state.officeDays, day],
-        })),
+            : [...state.officeDays, day];
+          
+          return { officeDays: newOfficeDays };
+        }),
 
       setOfficeDays: (days) => set({ officeDays: days }),
 
+      updateOfficeRoutine: (blocks) => set({ officeRoutine: blocks }),
+      updateHomeRoutine: (blocks) => set({ homeRoutine: blocks }),
+
+      applyRoutineToDay: (day, isOffice) => 
+        set((state) => {
+          const routineToApply = isOffice ? state.officeRoutine : state.homeRoutine;
+          
+          // Remove non-fixed blocks for the target day
+          const remainingBlocks = state.timeBlocks.filter(b => b.day !== day || b.isFixed);
+          
+          // Create new blocks for the day from the template
+          const mappedBlocks = routineToApply.map(block => ({
+            ...block,
+            id: uuidv4(),
+            day: day
+          }));
+
+          return applyHistory(state, [...remainingBlocks, ...mappedBlocks]);
+        }),
+
       loadDefaultSchedule: () => {
-        const { officeDays } = get();
-        set({ timeBlocks: generateDefaultSchedule(officeDays) });
+        const state = get();
+        const newBlocks: TimeBlock[] = [];
+
+        // Weekdays
+        for (let day = 0; day < 5; day++) {
+          const isOffice = state.officeDays.includes(day);
+          const routine = isOffice ? state.officeRoutine : state.homeRoutine;
+          newBlocks.push(...routine.map(b => ({ ...b, id: uuidv4(), day })));
+
+          // Fixed meetings
+          if (day === 0) newBlocks.push({ id: uuidv4(), day, start: 13, duration: 0.75, title: 'AIR Meeting', typeId: 'meeting', isFixed: true, recurrence: null });
+          if (day === 3) newBlocks.push({ id: uuidv4(), day, start: 16.5, duration: 1, title: 'TrustPod', typeId: 'meeting', isFixed: true, recurrence: null });
+        }
+
+        // Weekend (Hardcoded for now as user just asked for Home/Office)
+        newBlocks.push(
+          { id: uuidv4(), day: 5, start: 8, duration: 4, title: 'DEEP WORK: Tesis MTI', typeId: 'focus', isFixed: false, recurrence: null },
+          { id: uuidv4(), day: 5, start: 14, duration: 5, title: 'Recreación Obligatoria', typeId: 'neutral', isFixed: false, recurrence: null },
+          { id: uuidv4(), day: 6, start: 10, duration: 2, title: 'Reset Total', typeId: 'routine', isFixed: false, recurrence: null },
+        );
+
+        set((s) => applyHistory(s, newBlocks));
       },
     }),
     {
       name: 'master-planner-storage',
+      // Don't persist undo/redo history
+      partialize: (state) => Object.fromEntries(
+        Object.entries(state).filter(([key]) => !['past', 'future'].includes(key))
+      ),
     }
   )
 );
