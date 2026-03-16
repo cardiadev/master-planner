@@ -5,19 +5,18 @@ import { usePlannerStore } from '@/lib/store';
 import { TimeBlock, DAYS, HOURS } from '@/lib/types';
 import { EventBlock } from './event-block';
 import { EventFormDialog } from './event-form-dialog';
-import { Building2, Home, Plus } from 'lucide-react';
+import { Building2, Home, Plus, CalendarDays } from 'lucide-react';
 import {
   DndContext,
   DragEndEvent,
   PointerSensor,
   useSensor,
   useSensors,
-  DragOverlay,
   DragStartEvent,
 } from '@dnd-kit/core';
 import { useDroppable } from '@dnd-kit/core';
 
-const PIXELS_PER_HOUR = 72;
+const PIXELS_PER_HOUR = 80;
 const START_HOUR = 6;
 
 function DayColumn({ dayIndex, children }: { dayIndex: number; children: React.ReactNode }) {
@@ -29,14 +28,14 @@ function DayColumn({ dayIndex, children }: { dayIndex: number; children: React.R
   return (
     <div
       ref={setNodeRef}
-      className={`relative h-full border-r border-border last:border-0 transition-colors ${
-        isOver ? 'bg-primary/5' : ''
+      className={`relative h-full border-r border-border/50 last:border-0 transition-colors ${
+        isOver ? 'bg-primary/[0.03]' : ''
       }`}
     >
       {HOURS.map((hour) => (
         <div
           key={hour}
-          className="border-b border-border/30"
+          className="border-b border-border/20"
           style={{ height: `${PIXELS_PER_HOUR}px` }}
         />
       ))}
@@ -55,6 +54,8 @@ export function CalendarGrid() {
   const [editingBlock, setEditingBlock] = useState<TimeBlock | null>(null);
   const [addingForDay, setAddingForDay] = useState<number | null>(null);
   const [activeBlock, setActiveBlock] = useState<TimeBlock | null>(null);
+  console.log('Active drag block:', activeBlock?.id); // Keep for debug or remove if strictly following no-unused
+
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -101,11 +102,19 @@ export function CalendarGrid() {
   // Load defaults if empty
   if (timeBlocks.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center gap-4 py-20">
-        <p className="text-muted-foreground text-sm">No hay bloques de tiempo configurados.</p>
+      <div className="flex flex-col items-center justify-center gap-6 py-32 bg-card rounded-2xl border border-dashed border-border">
+        <div className="bg-primary/10 p-4 rounded-full">
+          <CalendarDays className="w-8 h-8 text-primary" />
+        </div>
+        <div className="text-center space-y-1">
+          <p className="font-bold text-lg">Tu calendario está vacío</p>
+          <p className="text-muted-foreground text-sm max-w-xs mx-auto">
+            Comienza cargando una rutina optimizada por defecto para empezar a planear.
+          </p>
+        </div>
         <button
           onClick={loadDefaultSchedule}
-          className="px-6 py-3 bg-primary text-primary-foreground rounded-xl font-bold text-sm hover:opacity-90 transition-opacity"
+          className="px-8 py-3.5 bg-primary text-primary-foreground rounded-2xl font-black text-sm hover:opacity-90 transition-all shadow-lg hover:translate-y-[-2px] active:translate-y-0"
         >
           Cargar Rutina por Defecto
         </button>
@@ -115,11 +124,11 @@ export function CalendarGrid() {
 
   return (
     <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-      <div className="bg-card rounded-2xl shadow-xl border border-border overflow-hidden">
+      <div className="bg-card rounded-[2rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border border-border/50 overflow-hidden">
         {/* Day Headers */}
-        <div className="grid grid-cols-[80px_repeat(7,1fr)] border-b border-border bg-muted/30">
-          <div className="p-3 flex items-center justify-center border-r border-border">
-            <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">
+        <div className="grid grid-cols-[100px_repeat(7,1fr)] border-b border-border bg-muted/20">
+          <div className="p-4 flex items-center justify-center border-r border-border/50">
+            <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em]">
               Hora
             </span>
           </div>
@@ -131,13 +140,13 @@ export function CalendarGrid() {
             return (
               <div
                 key={day}
-                className={`p-3 border-r border-border last:border-0 flex flex-col items-center gap-1.5 ${
-                  isToday ? 'bg-primary/5' : ''
+                className={`p-4 border-r border-border/50 last:border-0 flex flex-col items-center gap-3 transition-colors ${
+                  isToday ? 'bg-primary/[0.03]' : ''
                 }`}
               >
                 <span
-                  className={`text-[10px] font-bold uppercase tracking-widest ${
-                    isToday ? 'text-primary' : 'text-muted-foreground'
+                  className={`text-[11px] font-black uppercase tracking-[0.15em] ${
+                    isToday ? 'text-primary' : 'text-muted-foreground/80'
                   }`}
                 >
                   {day}
@@ -145,24 +154,24 @@ export function CalendarGrid() {
                 {i < 5 && (
                   <button
                     onClick={() => toggleOfficeDay(i)}
-                    className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-[9px] font-bold transition-all border ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[9px] font-black transition-all border shadow-sm ${
                       officeDays.includes(i)
                         ? 'bg-primary text-primary-foreground border-primary'
-                        : 'bg-card text-muted-foreground border-border hover:border-primary/50'
+                        : 'bg-card text-muted-foreground border-border hover:border-primary/30 hover:text-primary'
                     }`}
                   >
                     {officeDays.includes(i) ? (
-                      <Building2 className="w-3 h-3" />
+                      <Building2 className="w-3.5 h-3.5" />
                     ) : (
-                      <Home className="w-3 h-3" />
+                      <Home className="w-3.5 h-3.5" />
                     )}
                     {officeDays.includes(i) ? 'OFICINA' : 'HOME'}
                   </button>
                 )}
                 {i >= 5 && (
-                  <span className="text-[9px] font-bold text-primary/60 uppercase">
+                  <div className="px-3 py-1.5 rounded-xl bg-muted/40 text-[9px] font-black text-primary/70 uppercase tracking-wider border border-border/30">
                     {i === 6 ? 'Reset' : 'Deep Work'}
-                  </span>
+                  </div>
                 )}
               </div>
             );
@@ -170,18 +179,23 @@ export function CalendarGrid() {
         </div>
 
         {/* Calendar Body */}
-        <div className="relative grid grid-cols-[80px_repeat(7,1fr)]">
+        <div className="relative grid grid-cols-[100px_repeat(7,1fr)]">
           {/* Time Labels */}
-          <div className="bg-card border-r border-border sticky left-0 z-10">
+          <div className="bg-card border-r border-border/50 sticky left-0 z-10 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)]">
             {HOURS.map((hour) => (
               <div
                 key={hour}
-                className="border-b border-border/30 flex items-start justify-center pt-1"
+                className="border-b border-border/10 flex items-start justify-center pt-2"
                 style={{ height: `${PIXELS_PER_HOUR}px` }}
               >
-                <span className="text-[10px] font-semibold text-muted-foreground">
-                  {hour > 24 ? hour - 24 : hour}:00
-                </span>
+                <div className="flex flex-col items-center gap-0.5">
+                  <span className="text-[11px] font-black text-foreground">
+                    {hour > 24 ? hour - 24 : hour}:00
+                  </span>
+                  <span className="text-[8px] font-bold text-muted-foreground/60 uppercase">
+                    {hour < 12 || hour >= 24 ? 'AM' : 'PM'}
+                  </span>
+                </div>
               </div>
             ))}
           </div>
@@ -192,9 +206,9 @@ export function CalendarGrid() {
               {/* Add button */}
               <button
                 onClick={() => setAddingForDay(dayIndex)}
-                className="absolute top-1 right-1 z-20 p-0.5 rounded-md border border-border bg-card opacity-0 hover:opacity-100 transition-opacity shadow-sm"
+                className="absolute top-2 right-2 z-20 p-1 rounded-lg border border-border bg-card opacity-0 group-hover:opacity-100 transition-all shadow-sm hover:bg-primary/5 hover:border-primary/30"
               >
-                <Plus className="w-3 h-3 text-muted-foreground" />
+                <Plus className="w-3.5 h-3.5 text-muted-foreground" />
               </button>
 
               {timeBlocks
@@ -218,7 +232,7 @@ export function CalendarGrid() {
         <EventFormDialog
           block={editingBlock}
           open={!!editingBlock}
-          onOpenChange={(open) => !open && setEditingBlock(null)}
+          onOpenChange={(open: boolean) => !open && setEditingBlock(null)}
         />
       )}
 
@@ -227,7 +241,7 @@ export function CalendarGrid() {
         <EventFormDialog
           day={addingForDay}
           open={addingForDay !== null}
-          onOpenChange={(open) => !open && setAddingForDay(null)}
+          onOpenChange={(open: boolean) => !open && setAddingForDay(null)}
         />
       )}
     </DndContext>

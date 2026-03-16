@@ -89,184 +89,206 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl max-h-[85vh]">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Calendar className="w-5 h-5" />
-            Exportar al Calendario
+      <DialogContent className="sm:max-w-2xl max-h-[90vh] rounded-[2rem] border-border/50 shadow-2xl p-0 overflow-hidden">
+        <DialogHeader className="px-8 pt-8 pb-4 bg-muted/20 border-b border-border/50">
+          <DialogTitle className="flex items-center gap-3 text-2xl font-black tracking-tight">
+            <div className="bg-primary/10 p-1.5 rounded-lg">
+              <Calendar className="w-5 h-5 text-primary" />
+            </div>
+            Exportar Calendario
           </DialogTitle>
-          <DialogDescription className="sr-only">
-            Exporta tus bloques de tiempo como archivos .ICS o links de Google Calendar
+          <DialogDescription className="text-muted-foreground/80 font-medium">
+            Integra tu planificación con Google Calendar u otras apps.
           </DialogDescription>
         </DialogHeader>
 
-        {/* Type Filter */}
-        <div className="space-y-3">
-          <Label className="text-sm font-semibold">Filtrar por tipo de actividad:</Label>
-          <div className="flex flex-wrap gap-2">
-            {activityTypes.map((type) => {
-              const count = timeBlocks.filter((b) => b.typeId === type.id).length;
-              return (
-                <label
-                  key={type.id}
-                  className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
-                    selectedTypes.includes(type.id)
-                      ? 'border-primary bg-primary/10 text-foreground'
-                      : 'border-border bg-card text-muted-foreground'
-                  }`}
-                >
-                  <Checkbox
-                    checked={selectedTypes.includes(type.id)}
-                    onCheckedChange={() => toggleType(type.id)}
-                    className="hidden"
-                  />
-                  <div
-                    className="w-2.5 h-2.5 rounded-full"
-                    style={{ backgroundColor: type.color }}
-                  />
-                  {type.name}
-                  <Badge variant="secondary" className="text-[9px] px-1.5 py-0">
-                    {count}
-                  </Badge>
-                </label>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Recurrence Toggle */}
-        <div className="flex items-center justify-between py-2 px-3 bg-muted/30 rounded-lg">
-          <div>
-            <Label htmlFor="recur" className="text-sm font-semibold">
-              Exportar como recurrente (semanal)
-            </Label>
-            <p className="text-[10px] text-muted-foreground">
-              Los eventos se repetirán cada semana automáticamente
-            </p>
-          </div>
-          <Switch id="recur" checked={enableRecurrence} onCheckedChange={setEnableRecurrence} />
-        </div>
-
-        <Separator />
-
-        {/* Export Options */}
-        <Tabs defaultValue="ics" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="ics" className="gap-2">
-              <FileDown className="w-4 h-4" /> Archivo .ICS
-            </TabsTrigger>
-            <TabsTrigger value="links" className="gap-2">
-              <LinkIcon className="w-4 h-4" /> Links Google Calendar
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="ics" className="space-y-3 mt-4">
-            <p className="text-xs text-muted-foreground">
-              Descarga archivos .ics para importar directamente a Google Calendar, Apple Calendar u
-              Outlook. Puedes importarlos como calendarios separados.
-            </p>
-
-            <Button onClick={handleDownloadICS} className="w-full gap-2" disabled={filteredBlocks.length === 0}>
-              <Download className="w-4 h-4" />
-              Descargar todo ({filteredBlocks.length} eventos)
-            </Button>
-
-            <Separator />
-
-            <Label className="text-xs font-semibold text-muted-foreground">
-              O descarga por tipo (para calendarios separados):
-            </Label>
-            <div className="grid gap-2">
-              {activityTypes
-                .filter((t) => selectedTypes.includes(t.id))
-                .map((type) => {
-                  const count = filteredBlocks.filter((b) => b.typeId === type.id).length;
-                  if (count === 0) return null;
-                  return (
-                    <Button
-                      key={type.id}
-                      variant="outline"
-                      className="w-full justify-between"
-                      onClick={() => handleDownloadByType(type.id)}
-                    >
-                      <div className="flex items-center gap-2">
-                        <div
-                          className="w-3 h-3 rounded-full"
-                          style={{ backgroundColor: type.color }}
-                        />
-                        {type.name}
-                      </div>
-                      <Badge variant="secondary" className="text-[10px]">
-                        {count} eventos
-                      </Badge>
-                    </Button>
-                  );
-                })}
-            </div>
-          </TabsContent>
-
-          <TabsContent value="links" className="mt-4">
-            <p className="text-xs text-muted-foreground mb-3">
-              Click en un enlace para abrir Google Calendar directamente con el evento listo para
-              guardar.
-            </p>
-
-            <ScrollArea className="h-[300px] pr-3">
-              <div className="space-y-2">
-                {exportBlocks.length === 0 && (
-                  <p className="text-sm text-muted-foreground text-center py-6">
-                    Selecciona al menos un tipo de actividad
-                  </p>
-                )}
-                {exportBlocks.map((block) => {
-                  const type = activityTypes.find((t) => t.id === block.typeId);
-                  const link = generateGCalLink(block, activityTypes);
-                  return (
+        <div className="p-8 space-y-8 overflow-y-auto">
+          {/* Type Filter */}
+          <div className="space-y-4">
+            <Label className="text-[11px] font-black uppercase tracking-[0.15em] ml-1">Filtrar por Categoría</Label>
+            <div className="flex flex-wrap gap-2.5">
+              {activityTypes.map((type) => {
+                const count = timeBlocks.filter((b) => b.typeId === type.id).length;
+                const isSelected = selectedTypes.includes(type.id);
+                return (
+                  <label
+                    key={type.id}
+                    className={`flex items-center gap-2.5 px-4 py-2 rounded-xl text-[10px] font-black border transition-all cursor-pointer shadow-sm ${
+                      isSelected
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border/50 bg-muted/20 text-muted-foreground hover:border-primary/30'
+                    }`}
+                  >
+                    <Checkbox
+                      checked={isSelected}
+                      onCheckedChange={() => toggleType(type.id)}
+                      className="hidden"
+                    />
                     <div
-                      key={block.id}
-                      className="flex items-center gap-2 p-2 rounded-lg border border-border hover:bg-muted/30 transition-colors"
-                    >
-                      <div
-                        className="w-2 h-8 rounded-full shrink-0"
-                        style={{ backgroundColor: type?.color }}
-                      />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-bold truncate">{block.title}</p>
-                        <p className="text-[10px] text-muted-foreground">
-                          {type?.name} · {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'][block.day]}
-                        </p>
-                      </div>
-                      <div className="flex gap-1 shrink-0">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7"
-                          onClick={() => handleCopyLink(link, block.id)}
-                        >
-                          {copiedId === block.id ? (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-green-500" />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5" />
-                          )}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7"
-                          asChild
-                        >
-                          <a href={link} target="_blank" rel="noopener noreferrer">
-                            <ExternalLink className="w-3.5 h-3.5" />
-                          </a>
-                        </Button>
-                      </div>
-                    </div>
-                  );
-                })}
+                      className={`w-2 h-2 rounded-full border border-white/20`}
+                      style={{ backgroundColor: isSelected ? 'white' : type.color }}
+                    />
+                    {type.name.toUpperCase()}
+                    <Badge className={`text-[9px] px-1.5 py-0 rounded-md border-none ${isSelected ? 'bg-white/20 text-white' : 'bg-primary/10 text-primary'}`}>
+                      {count}
+                    </Badge>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Recurrence Toggle */}
+          <div className="flex items-center justify-between p-5 bg-primary/5 rounded-[1.5rem] border border-primary/10">
+            <div className="space-y-0.5">
+              <Label htmlFor="recur" className="text-sm font-bold">
+                Exportar como recurrente
+              </Label>
+              <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-tight">
+                Se repetirá cada semana automáticamente
+              </p>
+            </div>
+            <Switch id="recur" checked={enableRecurrence} onCheckedChange={setEnableRecurrence} />
+          </div>
+
+          <Separator className="bg-border/50" />
+
+          {/* Export Options */}
+          <Tabs defaultValue="ics" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 bg-muted/20 p-1.5 rounded-2xl h-14">
+              <TabsTrigger value="ics" className="gap-2.5 rounded-xl font-black data-[state=active]:shadow-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-all">
+                <FileDown className="w-4 h-4" /> ARCHIVO .ICS
+              </TabsTrigger>
+              <TabsTrigger value="links" className="gap-2.5 rounded-xl font-black data-[state=active]:shadow-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-all">
+                <LinkIcon className="w-4 h-4" /> LINKS GOOGLE
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="ics" className="space-y-6 mt-6 focus-visible:outline-none">
+              <div className="bg-muted/10 p-5 rounded-2xl border border-border/10">
+                <p className="text-xs text-muted-foreground font-medium leading-relaxed">
+                  Descarga archivos .ics para importar a Google Calendar, Apple Calendar u
+                  Outlook. Recomendamos exportar por categoría si usas múltiples calendarios.
+                </p>
               </div>
-            </ScrollArea>
-          </TabsContent>
-        </Tabs>
+
+              <div className="space-y-3">
+                <Button onClick={handleDownloadICS} className="w-full h-12 gap-3 text-sm font-black rounded-2xl shadow-lg shadow-primary/20 hover:scale-[1.01] transition-all" disabled={filteredBlocks.length === 0}>
+                  <Download className="w-4 h-4" />
+                  DESCARGAR TODO ({filteredBlocks.length} EVENTOS)
+                </Button>
+
+                <div className="relative py-4 flex items-center justify-center">
+                  <Separator className="bg-border/30" />
+                  <span className="absolute bg-card px-4 text-[9px] font-black text-muted-foreground/50 tracking-[0.2em]">O POR CATEGORÍA</span>
+                </div>
+
+                <ScrollArea className="h-[200px] pr-4">
+                  <div className="grid gap-2.5">
+                    {activityTypes
+                      .filter((t) => selectedTypes.includes(t.id))
+                      .map((type) => {
+                        const count = filteredBlocks.filter((b) => b.typeId === type.id).length;
+                        if (count === 0) return null;
+                        return (
+                          <Button
+                            key={type.id}
+                            variant="outline"
+                            className="w-full h-11 justify-between rounded-xl border-border/50 hover:bg-muted/30 transition-all font-bold group"
+                            onClick={() => handleDownloadByType(type.id)}
+                          >
+                            <div className="flex items-center gap-3">
+                              <div
+                                className="w-3 h-3 rounded-full shadow-[0_0_8px] shadow-transparent group-hover:shadow-current transition-all"
+                                style={{ backgroundColor: type.color }}
+                              />
+                              <span className="text-xs">{type.name}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Badge variant="secondary" className="text-[9px] font-black bg-primary/5 text-primary border-none">
+                                {count}
+                              </Badge>
+                              <Download className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                            </div>
+                          </Button>
+                        );
+                      })}
+                  </div>
+                </ScrollArea>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="links" className="mt-6 focus-visible:outline-none">
+              <div className="bg-muted/10 p-5 rounded-2xl border border-border/10 mb-6">
+                <p className="text-xs text-muted-foreground font-medium leading-relaxed">
+                  Haz clic en un enlace para abrir Google Calendar directamente con el evento listo para guardar en tu cuenta.
+                </p>
+              </div>
+
+              <ScrollArea className="h-[350px] pr-4">
+                <div className="space-y-3">
+                  {exportBlocks.length === 0 && (
+                    <div className="text-center py-12 border border-dashed border-border/50 rounded-[2rem]">
+                      <p className="text-sm font-bold text-muted-foreground">
+                        No hay eventos seleccionados
+                      </p>
+                      <p className="text-[10px] text-muted-foreground/60 uppercase tracking-widest mt-1">
+                        Selecciona al menos una categoría arriba
+                      </p>
+                    </div>
+                  )}
+                  {exportBlocks.map((block) => {
+                    const type = activityTypes.find((t) => t.id === block.typeId);
+                    const link = generateGCalLink(block, activityTypes);
+                    return (
+                      <div
+                        key={block.id}
+                        className="flex items-center gap-4 p-4 rounded-2xl border border-border/50 bg-muted/10 hover:bg-muted/20 transition-all group"
+                      >
+                        <div
+                          className="w-1.5 h-10 rounded-full shrink-0 shadow-[0_0_12px] shadow-transparent group-hover:shadow-current transition-all"
+                          style={{ backgroundColor: type?.color }}
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-black truncate">{block.title}</p>
+                          <div className="flex items-center gap-2 mt-0.5">
+                            <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-tight">{type?.name}</span>
+                            <span className="text-[10px] text-muted-foreground/30">•</span>
+                            <span className="text-[10px] text-muted-foreground font-bold">{['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][block.day]}</span>
+                          </div>
+                        </div>
+                        <div className="flex gap-2 shrink-0">
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            className="h-10 w-10 rounded-xl border-border/50 bg-card hover:bg-primary/5 hover:text-primary transition-all"
+                            onClick={() => handleCopyLink(link, block.id)}
+                          >
+                            {copiedId === block.id ? (
+                              <CheckCircle2 className="w-4 h-4 text-green-500" />
+                            ) : (
+                              <Copy className="w-4 h-4" />
+                            )}
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            className="h-10 w-10 rounded-xl border-border/50 bg-card hover:bg-primary/5 hover:text-primary transition-all"
+                            asChild
+                          >
+                            <a href={link} target="_blank" rel="noopener noreferrer">
+                              <ExternalLink className="w-4 h-4" />
+                            </a>
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </ScrollArea>
+            </TabsContent>
+          </Tabs>
+        </div>
       </DialogContent>
     </Dialog>
   );
