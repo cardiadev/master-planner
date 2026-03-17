@@ -18,6 +18,7 @@ import { useDroppable } from '@dnd-kit/core';
 
 const PIXELS_PER_HOUR = 80;
 const START_HOUR = 0;
+const TOP_OFFSET = 20; // px padding before first hour row
 
 function DayColumn({ dayIndex, children }: { dayIndex: number; children: React.ReactNode }) {
   const { setNodeRef, isOver } = useDroppable({
@@ -28,19 +29,29 @@ function DayColumn({ dayIndex, children }: { dayIndex: number; children: React.R
   return (
     <div
       ref={setNodeRef}
-      className={`relative h-[1920px] border-r border-border/50 last:border-0 transition-colors ${
+      className={`relative border-r border-border/50 last:border-0 transition-colors ${
         isOver ? 'bg-primary/[0.03]' : ''
       }`}
+      style={{ height: `${HOURS.length * PIXELS_PER_HOUR + TOP_OFFSET}px` }}
     >
+      {/* Dashed hour lines */}
       <div className="absolute inset-0 pointer-events-none">
-        {[...HOURS, 24].map((hour) => (
+        {HOURS.map((hour) => (
           <div
             key={hour}
-            className={`absolute w-full border-t border-border/20 ${hour === 24 ? 'border-b-0' : ''}`}
-            style={{ top: `${hour * PIXELS_PER_HOUR}px`, height: 1 }}
-          />
+            className="absolute w-full"
+            style={{ top: `${TOP_OFFSET + hour * PIXELS_PER_HOUR}px` }}
+          >
+            <div className="border-t border-dashed border-border/30 w-full" />
+          </div>
         ))}
+        {/* Solid line at the very end */}
+        <div
+          className="absolute w-full border-t border-border/30"
+          style={{ top: `${TOP_OFFSET + HOURS.length * PIXELS_PER_HOUR}px` }}
+        />
       </div>
+      {/* Events */}
       <div className="absolute inset-0">
         {children}
       </div>
@@ -201,24 +212,27 @@ export function CalendarGrid() {
         <div className="relative flex-1 overflow-y-auto overflow-x-hidden pb-12">
           <div className="relative grid grid-cols-[100px_repeat(7,1fr)]">
             {/* Time Labels */}
-          <div className="bg-card border-r border-border/50 sticky left-0 z-10 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)] h-[1920px] relative">
-            {[...HOURS, 24].map((hour) => (
-              <div
-                key={hour}
-                className="absolute w-full flex justify-center border-t border-border/10"
-                style={{ top: `${hour * PIXELS_PER_HOUR}px`, height: 1 }}
-              >
-                <div className="-translate-y-1/2 flex flex-col items-center gap-0.5 bg-card px-2 rounded-sm outline outline-4 outline-card">
-                  <span className="text-[11px] font-bold text-foreground">
-                    {hour === 0 || hour === 24 ? 12 : hour > 12 ? hour - 12 : hour}:00
+            <div
+              className="bg-card border-r border-border/50 sticky left-0 z-10 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)] relative"
+              style={{ height: `${HOURS.length * PIXELS_PER_HOUR + TOP_OFFSET}px` }}
+            >
+              {/* spacer */}
+              <div style={{ height: TOP_OFFSET }} />
+              {HOURS.map((hour) => (
+                <div
+                  key={hour}
+                  className="flex flex-col items-center justify-center"
+                  style={{ height: `${PIXELS_PER_HOUR}px` }}
+                >
+                  <span className="text-[11px] font-semibold text-foreground/80 leading-none">
+                    {hour === 0 ? '12' : hour > 12 ? String(hour - 12) : String(hour)}:00
                   </span>
-                  <span className="text-[8px] font-bold text-muted-foreground/60 uppercase">
-                    {hour < 12 || hour === 24 ? 'AM' : 'PM'}
+                  <span className="text-[8px] font-bold text-muted-foreground/50 uppercase mt-0.5">
+                    {hour < 12 ? 'AM' : 'PM'}
                   </span>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
 
           {/* Day Columns */}
           {DAYS.map((_, dayIndex) => (
@@ -267,6 +281,7 @@ export function CalendarGrid() {
                       block={block}
                       pixelsPerHour={PIXELS_PER_HOUR}
                       startHour={START_HOUR}
+                      topOffset={TOP_OFFSET}
                       onEdit={setEditingBlock}
                       isContinuation={isContinuation}
                       visualStart={visualStart}

@@ -11,13 +11,14 @@ interface EventBlockProps {
   block: TimeBlock;
   pixelsPerHour: number;
   startHour: number;
+  topOffset?: number;
   onEdit: (block: TimeBlock) => void;
   isContinuation?: boolean;
   visualStart?: number;
   visualDuration?: number;
 }
 
-export function EventBlock({ block, pixelsPerHour, startHour, onEdit, isContinuation, visualStart, visualDuration }: EventBlockProps) {
+export function EventBlock({ block, pixelsPerHour, startHour, topOffset = 0, onEdit, isContinuation, visualStart, visualDuration }: EventBlockProps) {
   const activityTypes = usePlannerStore((s) => s.activityTypes);
   const deleteTimeBlock = usePlannerStore((s) => s.deleteTimeBlock);
 
@@ -27,7 +28,7 @@ export function EventBlock({ block, pixelsPerHour, startHour, onEdit, isContinua
   const actualStart = visualStart ?? block.start;
   const actualDuration = visualDuration ?? block.duration;
 
-  const top = (actualStart - startHour) * pixelsPerHour;
+  const top = topOffset + (actualStart - startHour) * pixelsPerHour;
 
   const { attributes: dragAttr, listeners: dragListeners, setNodeRef: dragRef, transform: dragTransform, isDragging } = useDraggable({
     id: isContinuation ? `${block.id}-cont` : block.id,
