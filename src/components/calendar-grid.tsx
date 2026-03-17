@@ -34,23 +34,7 @@ function DayColumn({ dayIndex, children }: { dayIndex: number; children: React.R
       }`}
       style={{ height: `${HOURS.length * PIXELS_PER_HOUR + TOP_OFFSET}px` }}
     >
-      {/* Dashed hour lines */}
-      <div className="absolute inset-0 pointer-events-none">
-        {HOURS.map((hour) => (
-          <div
-            key={hour}
-            className="absolute w-full"
-            style={{ top: `${TOP_OFFSET + hour * PIXELS_PER_HOUR}px` }}
-          >
-            <div className="border-t border-dashed border-border/30 w-full" />
-          </div>
-        ))}
-        {/* Solid line at the very end */}
-        <div
-          className="absolute w-full border-t border-border/30"
-          style={{ top: `${TOP_OFFSET + HOURS.length * PIXELS_PER_HOUR}px` }}
-        />
-      </div>
+
       {/* Events */}
       <div className="absolute inset-0">
         {children}
@@ -211,6 +195,42 @@ export function CalendarGrid() {
         {/* Calendar Body (Scrollable) */}
         <div className="relative flex-1 overflow-y-auto overflow-x-hidden pb-12">
           <div className="relative grid grid-cols-[100px_repeat(7,1fr)]">
+            {/* Background Dashed Lines */}
+            <div className="absolute top-0 right-0 bottom-0 left-[100px] pointer-events-none z-10">
+              {HOURS.map((hour) => (
+                <div
+                  key={hour}
+                  className="absolute w-full flex"
+                  style={{ top: `${TOP_OFFSET + hour * PIXELS_PER_HOUR}px` }}
+                >
+                  {DAYS.map((_, dayIndex) => {
+                    const prevDayIndex = dayIndex === 0 ? 6 : dayIndex - 1;
+                    const isCovered = timeBlocks.some((b) => {
+                      if (b.duration < 1) return false;
+                      // Bloque directo en este día
+                      if (b.day === dayIndex && b.start <= hour && b.start + b.duration > hour) return true;
+                      // Continuación de un bloque del día anterior que cruza medianoche
+                      if (b.day === prevDayIndex && b.start + b.duration > 24) {
+                        const contDuration = b.duration - (24 - b.start);
+                        if (hour < contDuration) return true;
+                      }
+                      return false;
+                    });
+                    return (
+                      <div
+                        key={dayIndex}
+                        className="flex-1 border-t border-dashed border-border"
+                        style={{ opacity: isCovered ? 0.2 : 0.6 }}
+                      />
+                    );
+                  })}
+                </div>
+              ))}
+              <div
+                className="absolute w-full border-t border-solid border-border/60"
+                style={{ top: `${TOP_OFFSET + HOURS.length * PIXELS_PER_HOUR}px` }}
+              />
+            </div>
             {/* Time Labels */}
             <div
               className="bg-card border-r border-border/50 sticky left-0 z-10 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)] relative"
