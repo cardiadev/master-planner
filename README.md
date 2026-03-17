@@ -11,6 +11,7 @@ Master Planner is a sleek, modern, and highly interactive weekly planner designe
 - **Smart Overlap Handling**: Multiple events at the same time? No problem. The planner renders overlapping blocks side-by-side automatically.
 - **Fluid Drag & Drop**: Reschedule activities instantly using intuitive drag-and-drop powered by `@dnd-kit`.
 - **Goal Persistence**: Track your long-term goals and deadlines directy within the sidebar.
+- **Data Portability**: Export your entire schedule as a JSON file to share it across devices or keep backups.
 - **Fully Customizable**: Edit activity categories, colors, and recurring events to match your personal workflow.
 - **Responsive & Dark Mode Ready**: Designed to look stunning on all devices with a focus on modern glassmorphism aesthetics.
 

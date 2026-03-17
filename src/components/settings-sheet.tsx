@@ -35,6 +35,9 @@ import {
   Briefcase,
   Home,
   CheckCircle2,
+  Download,
+  Upload,
+  FileJson,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -56,6 +59,8 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
   const deleteGoal = usePlannerStore((s) => s.deleteGoal);
   
   const loadDefaultSchedule = usePlannerStore((s) => s.loadDefaultSchedule);
+  const exportData = usePlannerStore((s) => s.exportData);
+  const importData = usePlannerStore((s) => s.importData);
 
   const officeRoutine = usePlannerStore((s) => s.officeRoutine);
   const homeRoutine = usePlannerStore((s) => s.homeRoutine);
@@ -103,6 +108,28 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
     });
     setNewGoalTitle('');
     setNewGoalDeadline('');
+  };
+
+  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const content = event.target?.result as string;
+        importData(content);
+        toast.success('Data imported successfully');
+        onOpenChange(false);
+      } catch {
+        toast.error('Failed to import data', {
+          description: 'Please ensure the file is a valid JSON export.',
+        });
+      }
+    };
+    reader.readAsText(file);
+    // Reset input value so same file can be imported again if needed
+    e.target.value = '';
   };
 
   const renderRoutineEditor = (
@@ -383,6 +410,47 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
                     </Button>
                   </div>
                 </div>
+              </section>
+
+              <Separator className="bg-border/40" />
+
+              {/* Data Management */}
+              <section className="space-y-4">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
+                    <FileJson className="w-3.5 h-3.5 text-primary" />
+                  </div>
+                  <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Data Management</h3>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Button
+                    variant="outline"
+                    className="flex-1 rounded-xl h-12 font-bold gap-2 bg-muted/20 border-border/50 hover:bg-muted/30 transition-all"
+                    onClick={() => exportData()}
+                  >
+                    <Download className="w-4 h-4" /> Export JSON
+                  </Button>
+                  
+                  <div className="relative flex-1">
+                    <input
+                      type="file"
+                      id="import-json"
+                      accept=".json"
+                      onChange={handleImport}
+                      className="absolute inset-0 opacity-0 cursor-pointer z-10"
+                    />
+                    <Button
+                      variant="outline"
+                      className="w-full rounded-xl h-12 font-bold gap-2 bg-muted/20 border-border/50 hover:bg-muted/30 transition-all"
+                    >
+                      <Upload className="w-4 h-4" /> Import JSON
+                    </Button>
+                  </div>
+                </div>
+                <p className="text-[10px] text-muted-foreground text-center font-medium px-4">
+                  Export your configuration to share it or keep a backup. Importing will overwrite your current settings.
+                </p>
               </section>
             </TabsContent>
 

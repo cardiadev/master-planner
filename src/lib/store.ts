@@ -48,6 +48,8 @@ interface PlannerState {
 
   // Actions - Bulk
   loadDefaultSchedule: () => void;
+  importData: (data: string) => void;
+  exportData: () => void;
 }
 
 const DEFAULT_OFFICE_ROUTINE: TimeBlock[] = [
@@ -229,6 +231,53 @@ export const usePlannerStore = create<PlannerState>()(
         );
 
         set((s) => applyHistory(s, newBlocks));
+      },
+
+      importData: (jsonStr: string) => {
+        try {
+          const data = JSON.parse(jsonStr);
+          // Simple validation: check if it's an object and has some expected keys
+          if (typeof data !== 'object' || !data) throw new Error('Invalid data format');
+          
+          set((state) => ({
+            ...state,
+            activityTypes: data.activityTypes || state.activityTypes,
+            timeBlocks: data.timeBlocks || state.timeBlocks,
+            goals: data.goals || state.goals,
+            officeDays: data.officeDays || state.officeDays,
+            officeRoutine: data.officeRoutine || state.officeRoutine,
+            homeRoutine: data.homeRoutine || state.homeRoutine,
+            past: [],
+            future: [],
+          }));
+        } catch (error) {
+          console.error('Import failed:', error);
+          throw error;
+        }
+      },
+
+      exportData: () => {
+        const state = get();
+        const exportObj = {
+          activityTypes: state.activityTypes,
+          timeBlocks: state.timeBlocks,
+          goals: state.goals,
+          officeDays: state.officeDays,
+          officeRoutine: state.officeRoutine,
+          homeRoutine: state.homeRoutine,
+          exportedAt: new Date().toISOString(),
+          version: '1.0',
+        };
+
+        const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `master-planner-export-${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
       },
     }),
     {
