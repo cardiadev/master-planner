@@ -66,8 +66,8 @@ const DEFAULT_OFFICE_ROUTINE: TimeBlock[] = [
 ];
 
 const DEFAULT_HOME_ROUTINE: TimeBlock[] = [
-  { id: 'h-1', day: 0, start: 8, duration: 0.5, title: 'Levantarse (Desayuno)', typeId: 'routine', isFixed: false, recurrence: null },
-  { id: 'h-2', day: 0, start: 8.5, duration: 2, title: 'Trabajo', typeId: 'work', isFixed: false, recurrence: null },
+  { id: 'h-1', day: 0, start: 7.5, duration: 0.5, title: 'Levantarse (Desayuno)', typeId: 'routine', isFixed: false, recurrence: null },
+  { id: 'h-2', day: 0, start: 8, duration: 2, title: 'Trabajo', typeId: 'work', isFixed: false, recurrence: null },
   { id: 'h-3', day: 0, start: 10.5, duration: 0.75, title: 'BLOQUE MOVIBLE 1', typeId: 'movable', isFixed: false, recurrence: null },
   { id: 'h-4', day: 0, start: 11.25, duration: 1.75, title: 'Trabajo', typeId: 'work', isFixed: false, recurrence: null },
   { id: 'h-5', day: 0, start: 13, duration: 1, title: 'Comida', typeId: 'routine', isFixed: false, recurrence: null },
@@ -77,7 +77,6 @@ const DEFAULT_HOME_ROUTINE: TimeBlock[] = [
   { id: 'h-9', day: 0, start: 17, duration: 2.5, title: 'Relax / Personal', typeId: 'neutral', isFixed: false, recurrence: null },
   { id: 'h-10', day: 0, start: 19.5, duration: 1, title: 'Cena', typeId: 'routine', isFixed: false, recurrence: null },
   { id: 'h-11', day: 0, start: 20.5, duration: 2.5, title: 'ENFOQUE: Tesis / AWS', typeId: 'focus', isFixed: false, recurrence: null },
-  { id: 'h-12', day: 0, start: 23, duration: 2, title: 'Desconexión', typeId: 'neutral', isFixed: false, recurrence: null },
   { id: 'h-13', day: 0, start: 23, duration: 7, title: '💤 Descanso (7h)', typeId: 'sleep', isFixed: true, recurrence: null },
 ];
 

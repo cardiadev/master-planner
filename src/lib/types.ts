@@ -48,5 +48,5 @@ export const DEFAULT_ACTIVITY_TYPES: ActivityType[] = [
   { id: 'meeting', name: 'Reunión', color: '#a855f7' },
   { id: 'movable', name: 'Movible', color: '#f59e0b' },
   { id: 'neutral', name: 'Neutral', color: '#94a3b8' },
-  { id: 'sleep', name: 'Descanso', color: '#1e293b' },
+  { id: 'sleep', name: 'Descanso', color: '#7795afff' },
 ];

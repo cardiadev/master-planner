@@ -70,6 +70,24 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
 
   const [routineTab, setRoutineTab] = useState<'office' | 'home'>('office');
 
+  const handleAddRoutineBlock = () => {
+    const routine = routineTab === 'office' ? officeRoutine : homeRoutine;
+    const updateFn = routineTab === 'office' ? updateOfficeRoutine : updateHomeRoutine;
+    const sorted = [...routine].sort((a, b) => a.start - b.start);
+    const last = sorted.at(-1);
+    const newStart = last ? last.start + last.duration : 0;
+    updateFn([...routine, {
+      id: uuidv4(),
+      day: 0,
+      start: newStart,
+      duration: 1,
+      title: 'Nuevo Bloque',
+      typeId: activityTypes[0]?.id || 'neutral',
+      isFixed: false,
+      recurrence: null,
+    }]);
+  };
+
   const handleAddType = () => {
     if (!newTypeName.trim()) return;
     addActivityType({ name: newTypeName, color: newTypeColor });
@@ -87,10 +105,30 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
     setNewGoalDeadline('');
   };
 
-  const renderRoutineEditor = (routine: TimeBlock[], updateFn: (blocks: TimeBlock[]) => void) => {
+  const renderRoutineEditor = (
+    routine: TimeBlock[],
+    updateFn: (blocks: TimeBlock[]) => void,
+    thisType: 'office' | 'home',
+  ) => {
+    const otherRoutine = thisType === 'office' ? homeRoutine : officeRoutine;
+    const updateOther = thisType === 'office' ? updateHomeRoutine : updateOfficeRoutine;
+
+    const handleAssignmentChange = (block: TimeBlock, index: number, next: 'office' | 'home' | 'both') => {
+      if (next === thisType) return;
+      if (next === 'both') {
+        // Add independent copy (new id) to the other routine
+        updateOther([...otherRoutine, { ...block, id: uuidv4() }]);
+      } else {
+        // Move: remove from this, add independent copy to other
+        updateFn(routine.filter((_, i) => i !== index));
+        updateOther([...otherRoutine, { ...block, id: uuidv4() }]);
+        setRoutineTab(next);
+      }
+    };
+
     return (
       <div className="space-y-3 mt-4">
-        {routine.sort((a,b) => a.start - b.start).map((block, index) => (
+        {[...routine].sort((a, b) => a.start - b.start).map((block, index) => (
           <div key={block.id || index} className="flex flex-col gap-2 p-3 rounded-xl border border-border/60 bg-card shadow-sm">
             <div className="flex items-center gap-2">
               <Input
@@ -107,10 +145,7 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
                 variant="ghost"
                 size="icon"
                 className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive transition-colors"
-                onClick={() => {
-                  const newRoutine = routine.filter((_, i) => i !== index);
-                  updateFn(newRoutine);
-                }}
+                onClick={() => updateFn(routine.filter((_, i) => i !== index))}
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </Button>
@@ -162,26 +197,28 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
                 </select>
               </div>
             </div>
+            <div className="flex flex-col gap-1">
+              <span className="text-[9px] font-bold text-muted-foreground uppercase">Rutina</span>
+              <div className="flex gap-1">
+                {(['office', 'home', 'both'] as const).map((opt) => (
+                  <button
+                    key={opt}
+                    onClick={() => handleAssignmentChange(block, index, opt)}
+                    className={`flex-1 flex items-center justify-center gap-1 h-6 rounded-lg text-[9px] font-bold transition-all border ${
+                      opt === thisType
+                        ? 'bg-foreground text-background border-foreground'
+                        : 'bg-transparent text-muted-foreground border-border hover:border-foreground/40'
+                    }`}
+                  >
+                    {opt === 'office' && <Briefcase className="w-2.5 h-2.5" />}
+                    {opt === 'home' && <Home className="w-2.5 h-2.5" />}
+                    {opt === 'office' ? 'Oficina' : opt === 'home' ? 'Casa' : 'Ambas'}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         ))}
-        <Button
-          variant="outline"
-          className="w-full h-8 text-xs border-dashed gap-2 rounded-xl"
-          onClick={() => {
-            updateFn([...routine, {
-              id: uuidv4(),
-              day: 0,
-              start: 12,
-              duration: 1,
-              title: 'Nuevo Bloque',
-              typeId: activityTypes[0]?.id || 'neutral',
-              isFixed: false,
-              recurrence: null
-            }]);
-          }}
-        >
-          <Plus className="w-3 h-3" /> Agregar Elemento a la Rutina
-        </Button>
       </div>
     );
   };
@@ -395,11 +432,19 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
               </div>
 
               <div className="animate-in fade-in slide-in-from-bottom-2 duration-200">
-                {routineTab === 'office' 
-                  ? renderRoutineEditor(officeRoutine, updateOfficeRoutine)
-                  : renderRoutineEditor(homeRoutine, updateHomeRoutine)
+                {routineTab === 'office'
+                  ? renderRoutineEditor(officeRoutine, updateOfficeRoutine, 'office')
+                  : renderRoutineEditor(homeRoutine, updateHomeRoutine, 'home')
                 }
               </div>
+
+              <Button
+                variant="outline"
+                className="w-full h-8 text-xs border-dashed gap-2 rounded-xl"
+                onClick={handleAddRoutineBlock}
+              >
+                <Plus className="w-3 h-3" /> Agregar Elemento a la Rutina
+              </Button>
 
               <Separator className="bg-border/40" />
 
