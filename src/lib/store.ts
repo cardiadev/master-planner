@@ -62,7 +62,7 @@ const DEFAULT_OFFICE_ROUTINE: TimeBlock[] = [
   { id: 'o-9', day: 0, start: 18, duration: 1.5, title: 'Cena / Relax', typeId: 'routine', isFixed: false, recurrence: null },
   { id: 'o-10', day: 0, start: 19.5, duration: 2, title: 'ENFOQUE: Tesis / AWS', typeId: 'focus', isFixed: false, recurrence: null },
   { id: 'o-11', day: 0, start: 21.5, duration: 1.5, title: 'Viento a favor', typeId: 'neutral', isFixed: false, recurrence: null },
-  { id: 'o-12', day: 0, start: 23, duration: 1, title: '💤 Descanso (7h)', typeId: 'sleep', isFixed: true, recurrence: null },
+  { id: 'o-12', day: 0, start: 23, duration: 7, title: '💤 Descanso (7h)', typeId: 'sleep', isFixed: true, recurrence: null },
 ];
 
 const DEFAULT_HOME_ROUTINE: TimeBlock[] = [
@@ -78,7 +78,7 @@ const DEFAULT_HOME_ROUTINE: TimeBlock[] = [
   { id: 'h-10', day: 0, start: 19.5, duration: 1, title: 'Cena', typeId: 'routine', isFixed: false, recurrence: null },
   { id: 'h-11', day: 0, start: 20.5, duration: 2.5, title: 'ENFOQUE: Tesis / AWS', typeId: 'focus', isFixed: false, recurrence: null },
   { id: 'h-12', day: 0, start: 23, duration: 2, title: 'Desconexión', typeId: 'neutral', isFixed: false, recurrence: null },
-  { id: 'h-13', day: 0, start: 25, duration: 1, title: '💤 Descanso (7h)', typeId: 'sleep', isFixed: true, recurrence: null },
+  { id: 'h-13', day: 0, start: 23, duration: 7, title: '💤 Descanso (7h)', typeId: 'sleep', isFixed: true, recurrence: null },
 ];
 
 function applyHistory(state: PlannerState, newBlocks: TimeBlock[]) {

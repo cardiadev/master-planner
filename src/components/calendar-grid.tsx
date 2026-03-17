@@ -33,10 +33,10 @@ function DayColumn({ dayIndex, children }: { dayIndex: number; children: React.R
       }`}
     >
       <div className="absolute inset-0 pointer-events-none">
-        {HOURS.map((hour) => (
+        {[...HOURS, 24].map((hour) => (
           <div
             key={hour}
-            className="absolute w-full border-t border-border/20"
+            className={`absolute w-full border-t border-border/20 ${hour === 24 ? 'border-b-0' : ''}`}
             style={{ top: `${hour * PIXELS_PER_HOUR}px`, height: 1 }}
           />
         ))}
@@ -198,11 +198,11 @@ export function CalendarGrid() {
         </div>
 
         {/* Calendar Body (Scrollable) */}
-        <div className="relative flex-1 overflow-y-auto overflow-x-hidden">
+        <div className="relative flex-1 overflow-y-auto overflow-x-hidden pb-12">
           <div className="relative grid grid-cols-[100px_repeat(7,1fr)]">
             {/* Time Labels */}
           <div className="bg-card border-r border-border/50 sticky left-0 z-10 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)] h-[1920px] relative">
-            {HOURS.map((hour) => (
+            {[...HOURS, 24].map((hour) => (
               <div
                 key={hour}
                 className="absolute w-full flex justify-center border-t border-border/10"
@@ -210,10 +210,10 @@ export function CalendarGrid() {
               >
                 <div className="-translate-y-1/2 flex flex-col items-center gap-0.5 bg-card px-2 rounded-sm outline outline-4 outline-card">
                   <span className="text-[11px] font-bold text-foreground">
-                    {hour === 0 ? 12 : hour > 12 ? hour - 12 : hour}:00
+                    {hour === 0 || hour === 24 ? 12 : hour > 12 ? hour - 12 : hour}:00
                   </span>
                   <span className="text-[8px] font-bold text-muted-foreground/60 uppercase">
-                    {hour < 12 ? 'AM' : 'PM'}
+                    {hour < 12 || hour === 24 ? 'AM' : 'PM'}
                   </span>
                 </div>
               </div>
@@ -239,11 +239,26 @@ export function CalendarGrid() {
                   let visualDuration = block.duration;
                   
                   if (block.day !== dayIndex) {
+                    // This block belongs to the previous day but overflows into this day
                     isContinuation = true;
-                    visualStart = 0;
-                    visualDuration = block.duration - (24 - block.start);
-                  } else if (block.start + block.duration > 24) {
-                    visualDuration = 24 - block.start;
+                    if (block.start >= 24) {
+                      // It completely starts on this 'next' day
+                      visualStart = block.start - 24;
+                      visualDuration = block.duration;
+                    } else {
+                      // It crosses the midnight boundary
+                      visualStart = 0;
+                      visualDuration = block.duration - (24 - block.start);
+                    }
+                  } else {
+                    // This block belongs to THIS day
+                    if (block.start >= 24) {
+                      // It completely starts on the next day, so don't render it here at all
+                      return null;
+                    } else if (block.start + block.duration > 24) {
+                      // It starts on this day but overflows into next day
+                      visualDuration = 24 - block.start;
+                    }
                   }
 
                   return (

@@ -59,8 +59,8 @@ export function EventBlock({ block, pixelsPerHour, startHour, onEdit, isContinua
   return (
     <div
       ref={dragRef}
-      className={`absolute left-1 right-1 rounded-xl border overflow-hidden transition-all group ${block.isFixed ? '' : 'hover:shadow-lg hover:scale-[1.02] cursor-grab active:cursor-grabbing shadow-sm'}`}
-      style={{ ...style, padding: block.duration < 0.5 ? '2px 8px' : '6px 12px' }}
+      className={`absolute left-1 right-1 rounded-xl border overflow-hidden transition-all group ${block.isFixed || isContinuation ? '' : 'hover:shadow-lg hover:scale-[1.02] cursor-grab active:cursor-grabbing shadow-sm'}`}
+      style={{ ...style, padding: actualDuration < 0.5 ? '2px 8px' : '6px 12px' }}
       {...dragAttr}
       {...dragListeners}
     >
