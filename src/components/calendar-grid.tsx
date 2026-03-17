@@ -20,6 +20,14 @@ const PIXELS_PER_HOUR = 80;
 const START_HOUR = 0;
 const TOP_OFFSET = 20; // px padding before first hour row
 
+interface VisualTimeBlock extends TimeBlock {
+  visualStart: number;
+  visualDuration: number;
+  isContinuation: boolean;
+  columnIndex?: number;
+  totalColumns?: number;
+}
+
 function DayColumn({ dayIndex, children }: { dayIndex: number; children: React.ReactNode }) {
   const { setNodeRef, isOver } = useDroppable({
     id: `day-${dayIndex}`,
@@ -265,50 +273,92 @@ export function CalendarGrid() {
                 <Plus className="w-3.5 h-3.5 text-muted-foreground" />
               </button>
 
-              {timeBlocks
-                .filter((b) => b.day === dayIndex || (b.day === (dayIndex === 0 ? 6 : dayIndex - 1) && b.start + b.duration > 24))
-                .map((block) => {
-                  let isContinuation = false;
-                  let visualStart = block.start;
-                  let visualDuration = block.duration;
-                  
-                  if (block.day !== dayIndex) {
-                    // This block belongs to the previous day but overflows into this day
-                    isContinuation = true;
-                    if (block.start >= 24) {
-                      // It completely starts on this 'next' day
-                      visualStart = block.start - 24;
-                      visualDuration = block.duration;
+              {(() => {
+                const dayBlocks = timeBlocks
+                  .filter((b) => b.day === dayIndex || (b.day === (dayIndex === 0 ? 6 : dayIndex - 1) && b.start + b.duration > 24))
+                  .map((block) => {
+                    let isContinuation = false;
+                    let visualStart = block.start;
+                    let visualDuration = block.duration;
+                    
+                    if (block.day !== dayIndex) {
+                      isContinuation = true;
+                      if (block.start >= 24) {
+                        visualStart = block.start - 24;
+                        visualDuration = block.duration;
+                      } else {
+                        visualStart = 0;
+                        visualDuration = block.duration - (24 - block.start);
+                      }
                     } else {
-                      // It crosses the midnight boundary
-                      visualStart = 0;
-                      visualDuration = block.duration - (24 - block.start);
+                      if (block.start >= 24) return null;
+                      if (block.start + block.duration > 24) visualDuration = 24 - block.start;
                     }
-                  } else {
-                    // This block belongs to THIS day
-                    if (block.start >= 24) {
-                      // It completely starts on the next day, so don't render it here at all
-                      return null;
-                    } else if (block.start + block.duration > 24) {
-                      // It starts on this day but overflows into next day
-                      visualDuration = 24 - block.start;
-                    }
-                  }
+                    return { ...block, visualStart, visualDuration, isContinuation };
+                  })
+                  .filter(Boolean) as VisualTimeBlock[];
 
-                  return (
-                    <EventBlock
-                      key={isContinuation ? `${block.id}-cont` : block.id}
-                      block={block}
-                      pixelsPerHour={PIXELS_PER_HOUR}
-                      startHour={START_HOUR}
-                      topOffset={TOP_OFFSET}
-                      onEdit={setEditingBlock}
-                      isContinuation={isContinuation}
-                      visualStart={visualStart}
-                      visualDuration={visualDuration}
-                    />
-                  );
-                })}
+                // Sort by start time
+                dayBlocks.sort((a, b) => a.visualStart - b.visualStart);
+
+                // Group overlapping blocks into clusters
+                let currentGroup: VisualTimeBlock[] = [];
+                let groupMaxEnd = 0;
+                const groupedBlocks: VisualTimeBlock[][] = [];
+                
+                dayBlocks.forEach(block => {
+                  if (block.visualStart >= groupMaxEnd) {
+                    if (currentGroup.length > 0) groupedBlocks.push(currentGroup);
+                    currentGroup = [block];
+                    groupMaxEnd = block.visualStart + block.visualDuration;
+                  } else {
+                    currentGroup.push(block);
+                    groupMaxEnd = Math.max(groupMaxEnd, block.visualStart + block.visualDuration);
+                  }
+                });
+                if (currentGroup.length > 0) groupedBlocks.push(currentGroup);
+
+                // Assign columns within each group
+                groupedBlocks.forEach(group => {
+                  const groupColumns: VisualTimeBlock[][] = [];
+                  group.forEach(block => {
+                    let placed = false;
+                    for (let i = 0; i < groupColumns.length; i++) {
+                      const last = groupColumns[i][groupColumns[i].length - 1];
+                      // Give 1 minute buffer to avoid sub-pixel overlap issues
+                      if (block.visualStart >= last.visualStart + last.visualDuration - 0.01) {
+                        groupColumns[i].push(block);
+                        block.columnIndex = i;
+                        placed = true;
+                        break;
+                      }
+                    }
+                    if (!placed) {
+                      block.columnIndex = groupColumns.length;
+                      groupColumns.push([block]);
+                    }
+                  });
+                  group.forEach(block => {
+                    block.totalColumns = groupColumns.length;
+                  });
+                });
+
+                return dayBlocks.map((block) => (
+                  <EventBlock
+                    key={block.isContinuation ? `${block.id}-cont` : block.id}
+                    block={block}
+                    pixelsPerHour={PIXELS_PER_HOUR}
+                    startHour={START_HOUR}
+                    topOffset={TOP_OFFSET}
+                    onEdit={setEditingBlock}
+                    isContinuation={block.isContinuation}
+                    visualStart={block.visualStart}
+                    visualDuration={block.visualDuration}
+                    columnIndex={block.columnIndex}
+                    totalColumns={block.totalColumns}
+                  />
+                ));
+              })()}
             </DayColumn>
           ))}
         </div>

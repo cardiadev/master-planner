@@ -17,9 +17,22 @@ interface EventBlockProps {
   isContinuation?: boolean;
   visualStart?: number;
   visualDuration?: number;
+  columnIndex?: number;
+  totalColumns?: number;
 }
 
-export function EventBlock({ block, pixelsPerHour, startHour, topOffset = 0, onEdit, isContinuation, visualStart, visualDuration }: EventBlockProps) {
+export function EventBlock({ 
+  block, 
+  pixelsPerHour, 
+  startHour, 
+  topOffset = 0, 
+  onEdit, 
+  isContinuation, 
+  visualStart, 
+  visualDuration,
+  columnIndex = 0,
+  totalColumns = 1
+}: EventBlockProps) {
   const activityTypes = usePlannerStore((s) => s.activityTypes);
   const deleteTimeBlock = usePlannerStore((s) => s.deleteTimeBlock);
 
@@ -49,6 +62,8 @@ export function EventBlock({ block, pixelsPerHour, startHour, topOffset = 0, onE
   const style: React.CSSProperties = {
     top: `${top}px`,
     height: `${Math.max(height, 24)}px`,
+    left: `${(columnIndex / totalColumns) * 100}%`,
+    width: `${(1 / totalColumns) * 100}%`,
     backgroundColor: block.typeId === 'sleep' ? color : color + '12',
     backdropFilter: block.typeId === 'sleep' ? 'none' : 'blur(4px)',
     borderColor: color + '40',
@@ -61,8 +76,14 @@ export function EventBlock({ block, pixelsPerHour, startHour, topOffset = 0, onE
   return (
     <div
       ref={dragRef}
-      className={`absolute left-1 right-1 rounded-xl border overflow-hidden transition-all group ${block.isFixed || isContinuation ? '' : 'hover:shadow-lg hover:scale-[1.02] cursor-grab active:cursor-grabbing shadow-sm'}`}
-      style={{ ...style, padding: actualDuration < 0.5 ? '2px 8px' : '6px 12px' }}
+      className={`absolute py-1 px-1 rounded-xl border overflow-hidden transition-all group ${block.isFixed || isContinuation ? '' : 'hover:shadow-lg hover:scale-[1.02] cursor-grab active:cursor-grabbing shadow-sm'}`}
+      style={{ 
+        ...style, 
+        paddingLeft: totalColumns > 1 ? '4px' : (actualDuration < 0.5 ? '8px' : '12px'),
+        paddingRight: totalColumns > 1 ? '4px' : (actualDuration < 0.5 ? '8px' : '12px'),
+        paddingTop: actualDuration < 0.5 ? '2px' : '6px',
+        paddingBottom: actualDuration < 0.5 ? '2px' : '6px',
+      }}
       {...dragAttr}
       {...dragListeners}
     >
