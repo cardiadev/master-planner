@@ -17,6 +17,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Checkbox } from '@/components/ui/checkbox';
+import { toast } from 'sonner';
 
 interface EventFormDialogProps {
   block?: TimeBlock;
@@ -59,8 +60,12 @@ export function EventFormDialog({ block, day, open, onOpenChange }: EventFormDia
 
     if (isEditing && block) {
       updateTimeBlock(block.id, data);
+      toast.success(`Bloque "${title}" actualizado`);
     } else {
       addTimeBlock(data);
+      toast.success(`Bloque "${title}" creado`, {
+        description: `${data.duration}h el ${['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'][data.day]}`,
+      });
     }
     onOpenChange(false);
   };

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { usePlannerStore } from '@/lib/store';
+import { toast } from 'sonner';
 
 export function UndoRedoHandler() {
   const undo = usePlannerStore((s) => s.undo);
@@ -22,13 +23,16 @@ export function UndoRedoHandler() {
         if (e.shiftKey) {
           e.preventDefault();
           redo();
+          toast.info('Rehecho', { duration: 1500, position: 'bottom-right' });
         } else {
           e.preventDefault();
           undo();
+          toast.info('Deshecho', { duration: 1500, position: 'bottom-right' });
         }
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
         e.preventDefault();
         redo();
+        toast.info('Rehecho', { duration: 1500, position: 'bottom-right' });
       }
     };
 

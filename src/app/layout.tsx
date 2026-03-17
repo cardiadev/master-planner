@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Outfit, JetBrains_Mono } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Toaster } from "@/components/ui/sonner";
 import { UndoRedoHandler } from "@/components/undo-redo-handler";
 import "./globals.css";
 
@@ -32,6 +33,7 @@ export default function RootLayout({
         <TooltipProvider>
           <UndoRedoHandler />
           {children}
+          <Toaster richColors position="bottom-right" />
         </TooltipProvider>
       </body>
     </html>

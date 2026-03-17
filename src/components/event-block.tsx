@@ -6,6 +6,7 @@ import { formatTime, formatDuration } from '@/lib/export-utils';
 import { Clock, Trash2, Pencil } from 'lucide-react';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
+import { toast } from 'sonner';
 
 interface EventBlockProps {
   block: TimeBlock;
@@ -98,6 +99,9 @@ export function EventBlock({ block, pixelsPerHour, startHour, topOffset = 0, onE
               onClick={(e) => {
                 e.stopPropagation();
                 deleteTimeBlock(block.id);
+                toast.success(`"${block.title}" eliminado`, {
+                  description: 'Usa Cmd+Z para deshacer.',
+                });
               }}
               className={`p-1 rounded-lg transition-colors ${block.typeId === 'sleep' ? 'hover:bg-white/20' : 'hover:bg-destructive/10 hover:text-destructive'}`}
               onPointerDown={(e) => e.stopPropagation()}

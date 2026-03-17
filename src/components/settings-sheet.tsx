@@ -9,6 +9,17 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
@@ -22,8 +33,10 @@ import {
   RotateCcw,
   CalendarDays,
   Briefcase,
-  Home
+  Home,
+  CheckCircle2,
 } from 'lucide-react';
+import { toast } from 'sonner';
 
 interface SettingsSheetProps {
   open: boolean;
@@ -61,11 +74,15 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
     if (!newTypeName.trim()) return;
     addActivityType({ name: newTypeName, color: newTypeColor });
     setNewTypeName('');
+    toast.success(`Categoría "${newTypeName}" creada`);
   };
 
   const handleAddGoal = () => {
     if (!newGoalTitle.trim() || !newGoalDeadline) return;
     addGoal({ title: newGoalTitle, deadline: newGoalDeadline, color: newGoalColor });
+    toast.success(`Meta "${newGoalTitle}" agregada`, {
+      description: `Fecha límite: ${new Date(newGoalDeadline).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })}`,
+    });
     setNewGoalTitle('');
     setNewGoalDeadline('');
   };
@@ -215,7 +232,10 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={() => deleteActivityType(type.id)}
+                        onClick={() => {
+                          deleteActivityType(type.id);
+                          toast.success('Categoría eliminada');
+                        }}
                       >
                         <Trash2 className="w-3.5 h-3.5 text-destructive/70 hover:text-destructive" />
                       </Button>
@@ -286,7 +306,10 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
                           variant="ghost"
                           size="icon"
                           className="h-7 w-7 shrink-0 text-muted-foreground hover:text-destructive"
-                          onClick={() => deleteGoal(goal.id)}
+                          onClick={() => {
+                            deleteGoal(goal.id);
+                            toast.success('Meta eliminada');
+                          }}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </Button>
@@ -343,6 +366,10 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
                       className="mt-3 w-full font-bold h-8 border-primary/20 hover:bg-primary/10 hover:text-primary transition-colors text-xs gap-2 shadow-sm"
                       onClick={() => {
                         loadDefaultSchedule();
+                        toast.success('Rutina por defecto cargada', {
+                          description: 'Tu semana fue reemplazada con la rutina predeterminada.',
+                          icon: <CheckCircle2 className="w-4 h-4" />,
+                        });
                         onOpenChange(false);
                       }}
                     >
@@ -383,18 +410,39 @@ export function SettingsSheet({ open, onOpenChange }: SettingsSheetProps) {
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   Borra todos los bloques actuales y vuelve a cargar las rutinas predeterminadas en toda la semana.
                 </p>
-                <Button
-                  variant="destructive"
-                  className="w-full text-xs font-bold gap-2 rounded-xl"
-                  onClick={() => {
-                    if (confirm('¿Estás seguro? Esto reemplazará toda tu semana actual con las plantillas.')) {
-                      loadDefaultSchedule();
-                      onOpenChange(false);
-                    }
-                  }}
-                >
-                  Confirmar Reset Completo
-                </Button>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      variant="destructive"
+                      className="w-full text-xs font-bold gap-2 rounded-xl shadow-lg hover:shadow-destructive/20 active:scale-95 transition-all"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" /> Confirmar Reset Completo
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent className="rounded-[2rem] border-border/50 shadow-2xl">
+                    <AlertDialogHeader>
+                      <AlertDialogTitle className="text-xl font-bold tracking-tight">¿Estás completamente seguro?</AlertDialogTitle>
+                      <AlertDialogDescription className="text-muted-foreground font-medium">
+                        Esta acción no se puede deshacer. Se borrarán todos los bloques de tiempo que hayas creado manualmente y se cargarán las plantillas de rutina predeterminadas para toda la semana.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter className="gap-2 mt-4">
+                      <AlertDialogCancel className="rounded-xl font-bold uppercase text-[10px] tracking-widest border-border/50 hover:bg-muted/50 transition-colors h-11">Cancelar</AlertDialogCancel>
+                      <AlertDialogAction
+                        className="rounded-xl font-bold uppercase text-[10px] tracking-widest bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-lg shadow-destructive/20 transition-all h-11"
+                        onClick={() => {
+                          loadDefaultSchedule();
+                          toast.success('Calendario reseteado', {
+                            description: 'Tu semana ha sido reemplazada con las plantillas de rutina.',
+                          });
+                          onOpenChange(false);
+                        }}
+                      >
+                        Sí, resetear calendario
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </div>
             </TabsContent>
           </div>
