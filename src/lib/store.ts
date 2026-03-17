@@ -66,8 +66,9 @@ const DEFAULT_OFFICE_ROUTINE: TimeBlock[] = [
 ];
 
 const DEFAULT_HOME_ROUTINE: TimeBlock[] = [
-  { id: 'h-1', day: 0, start: 7.5, duration: 0.5, title: 'Levantarse (Desayuno)', typeId: 'routine', isFixed: false, recurrence: null },
+  { id: 'h-1', day: 0, start: 7.5, duration: 0.5, title: 'Levantarse', typeId: 'routine', isFixed: false, recurrence: null },
   { id: 'h-2', day: 0, start: 8, duration: 2, title: 'Trabajo', typeId: 'work', isFixed: false, recurrence: null },
+  { id: 'h-breakfast', day: 0, start: 10, duration: 0.5, title: 'Desayuno en Casa', typeId: 'breakfast', isFixed: false, recurrence: null },
   { id: 'h-3', day: 0, start: 10.5, duration: 0.75, title: 'BLOQUE MOVIBLE 1', typeId: 'movable', isFixed: false, recurrence: null },
   { id: 'h-4', day: 0, start: 11.25, duration: 1.75, title: 'Trabajo', typeId: 'work', isFixed: false, recurrence: null },
   { id: 'h-5', day: 0, start: 13, duration: 1, title: 'Comida', typeId: 'routine', isFixed: false, recurrence: null },

@@ -98,7 +98,7 @@ export function EventBlock({
             <div className={`flex items-center gap-1.5 mt-1 transition-opacity ${block.typeId === 'sleep' ? 'opacity-90' : 'opacity-60'}`}>
               <Clock className="w-2.5 h-2.5" />
               <span className="text-[9px] font-bold tracking-tight">
-                {isContinuation ? '(Continúa)' : `${formatTime(actualStart)} · ${formatDuration(actualDuration)}`}
+                {isContinuation ? '(Continued)' : `${formatTime(actualStart)} · ${formatDuration(actualDuration)}`}
               </span>
             </div>
           )}
@@ -120,8 +120,8 @@ export function EventBlock({
               onClick={(e) => {
                 e.stopPropagation();
                 deleteTimeBlock(block.id);
-                toast.success(`"${block.title}" eliminado`, {
-                  description: 'Usa Cmd+Z para deshacer.',
+                toast.success(`"${block.title}" deleted`, {
+                  description: 'Use Cmd+Z to undo.',
                 });
               }}
               className={`p-1 rounded-lg transition-colors ${block.typeId === 'sleep' ? 'hover:bg-white/20' : 'hover:bg-destructive/10 hover:text-destructive'}`}

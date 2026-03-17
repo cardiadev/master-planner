@@ -124,16 +124,16 @@ export function CalendarGrid() {
           <CalendarDays className="w-8 h-8 text-primary" />
         </div>
         <div className="text-center space-y-1">
-          <p className="font-bold text-lg">Tu calendario está vacío</p>
+          <p className="font-bold text-lg">Your calendar is empty</p>
           <p className="text-muted-foreground text-sm max-w-xs mx-auto">
-            Comienza cargando una rutina optimizada por defecto para empezar a planear.
+            Start by loading a default optimized routine to begin planning.
           </p>
         </div>
         <button
           onClick={loadDefaultSchedule}
           className="px-8 py-3.5 bg-primary text-primary-foreground rounded-2xl font-bold text-sm hover:opacity-90 transition-all shadow-lg hover:translate-y-[-2px] active:translate-y-0"
         >
-          Cargar Rutina por Defecto
+          Load Default Routine
         </button>
       </div>
     );
@@ -147,7 +147,7 @@ export function CalendarGrid() {
           <div className="grid grid-cols-[100px_repeat(7,1fr)] border-b border-border bg-muted/20 shrink-0 z-40">
             <div className="p-4 flex items-center justify-center border-r border-border/50 bg-background/50">
             <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em]">
-              Hora
+              Hour
             </span>
           </div>
           {DAYS.map((day, i) => {
@@ -187,7 +187,7 @@ export function CalendarGrid() {
                     ) : (
                       <Home className="w-3.5 h-3.5" />
                     )}
-                    {officeDays.includes(i) ? 'OFICINA' : 'HOME'}
+                    {officeDays.includes(i) ? 'OFFICE' : 'HOME'}
                   </button>
                 )}
                 {i >= 5 && (
@@ -213,22 +213,22 @@ export function CalendarGrid() {
                 >
                   {DAYS.map((_, dayIndex) => {
                     const prevDayIndex = dayIndex === 0 ? 6 : dayIndex - 1;
-                    const isCovered = timeBlocks.some((b) => {
-                      if (b.duration < 1) return false;
-                      // Bloque directo en este día
-                      if (b.day === dayIndex && b.start <= hour && b.start + b.duration > hour) return true;
-                      // Continuación de un bloque del día anterior que cruza medianoche
-                      if (b.day === prevDayIndex && b.start + b.duration > 24) {
-                        const contDuration = b.duration - (24 - b.start);
-                        if (hour < contDuration) return true;
-                      }
-                      return false;
-                    });
+                      const isCovered = timeBlocks.some((b) => {
+                        if (b.duration < 1) return false;
+                        // Direct block on this day
+                        if (b.day === dayIndex && b.start <= hour && b.start + b.duration > hour) return true;
+                        // Continuation of a block from the previous day that crosses midnight
+                        if (b.day === prevDayIndex && b.start + b.duration > 24) {
+                          const contDuration = b.duration - (24 - b.start);
+                          if (hour < contDuration) return true;
+                        }
+                        return false;
+                      });
                     return (
                       <div
                         key={dayIndex}
                         className="flex-1 border-t border-dashed border-border"
-                        style={{ opacity: isCovered ? 0.2 : 0.6 }}
+                        style={{ opacity: isCovered ? 0.5 : 0.8 }}
                       />
                     );
                   })}

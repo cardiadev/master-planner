@@ -1,4 +1,4 @@
-import { TimeBlock, ActivityType, DAYS_EN } from './types';
+import { TimeBlock, ActivityType, DAYS } from './types';
 
 /**
  * Formats a decimal hour to HH:MM format

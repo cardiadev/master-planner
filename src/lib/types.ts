@@ -37,16 +37,16 @@ export interface DayMode {
 
 export type ExportFormat = 'ics' | 'gcal-link';
 
-export const DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'] as const;
-export const DAYS_EN = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
+export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 export const HOURS = Array.from({ length: 24 }, (_, i) => i); // 0:00 to 23:00
 
 export const DEFAULT_ACTIVITY_TYPES: ActivityType[] = [
-  { id: 'work', name: 'Trabajo', color: '#64748b' },
-  { id: 'focus', name: 'Enfoque', color: '#6366f1' },
-  { id: 'routine', name: 'Rutina', color: '#10b981' },
-  { id: 'meeting', name: 'Reunión', color: '#a855f7' },
-  { id: 'movable', name: 'Movible', color: '#f59e0b' },
+  { id: 'work', name: 'Work', color: '#64748b' },
+  { id: 'focus', name: 'Focus', color: '#6366f1' },
+  { id: 'routine', name: 'Routine', color: '#10b981' },
+  { id: 'meeting', name: 'Meeting', color: '#a855f7' },
+  { id: 'movable', name: 'Movable', color: '#f59e0b' },
   { id: 'neutral', name: 'Neutral', color: '#94a3b8' },
-  { id: 'sleep', name: 'Descanso', color: '#7795afff' },
+  { id: 'sleep', name: 'Sleep', color: '#7795afff' },
+  { id: 'breakfast', name: 'Breakfast', color: '#fb923c' },
 ];
